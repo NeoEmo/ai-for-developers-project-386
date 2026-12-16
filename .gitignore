@@ -1,9 +1,14 @@
 HELP.md
+!app/HELP.md
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+
+### project ###
+node_modules/
+app/data/
 
 ### STS ###
 .apt_generated

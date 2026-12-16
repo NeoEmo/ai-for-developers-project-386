@@ -1,0 +1,18 @@
+{
+  "name": "calendar-booking-app",
+  "private": true,
+  "scripts": {
+    "api:generate": "tsp compile contracts",
+    "build:css": "tailwindcss --input assets/css/source.css --output src/main/resources/static/css/main.css --minify",
+    "watch:css": "tailwindcss --input assets/css/source.css --output src/main/resources/static/css/main.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/forms": "0.5.11",
+    "@typespec/compiler": "1.19.0",
+    "@typespec/http": "1.19.0",
+    "@typespec/openapi": "1.19.0",
+    "@typespec/openapi3": "1.19.0",
+    "tailwindcss": "4.3.5"
+  }
+}
