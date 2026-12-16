@@ -12,6 +12,7 @@ import hexlet.code.app.repository.BookingRepository;
 import hexlet.code.app.repository.EventTypeRepository;
 import hexlet.code.app.support.MutableClock;
 import hexlet.code.app.support.TestClockConfig;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -213,6 +214,23 @@ class BookingServiceTest {
 		}
 
 		Assertions.assertThat(bookingRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	void returnsBookingByIdAndChecksSlotAvailability() {
+		EventTypeDTO type = createType("Консультация", 60);
+		Instant end = START.plus(Duration.ofMinutes(60));
+
+		Assertions.assertThat(bookingService.isSlotFree(START, end)).isTrue();
+
+		BookingDTO booking =
+				bookingService.book(type.getId(), new BookingCreateDTO(START, "Иван", "ivan@example.com"));
+
+		Assertions.assertThat(bookingService.isSlotFree(START, end)).isFalse();
+		Assertions.assertThat(bookingService.getById(booking.getId()).getGuestName()).isEqualTo("Иван");
+		Assertions
+			.assertThatThrownBy(() -> bookingService.getById(999L))
+		 .isInstanceOf(ResourceNotFoundException.class);
 	}
 
 	@Test
