@@ -8,10 +8,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class EventTypePage extends BasePage {
-
-    private final EventTypeDTO eventType;
-    private final String durationLabel;
-    private final String windowLabel;
-    private final String timezone;
-    private final List<DayView> days;
+	private final EventTypeDTO eventType;
+	private final String durationLabel;
+	private final String windowLabel;
+	private final String timezone;
+	private final List<DayView> days;
 }

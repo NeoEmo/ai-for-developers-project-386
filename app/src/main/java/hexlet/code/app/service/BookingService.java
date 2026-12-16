@@ -25,70 +25,78 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 @RequiredArgsConstructor
 public class BookingService {
+	private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+	private final EventTypeRepository eventTypeRepository;
+	private final BookingRepository bookingRepository;
+	private final ScheduleService scheduleService;
+	private final TransactionTemplate transactionTemplate;
+	private final Clock clock;
+	private final ReentrantLock bookingLock = new ReentrantLock();
 
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+	public BookingDTO book(Long eventTypeId, BookingCreateDTO dto) {
+		if (dto == null) {
+			throw new InvalidRequestException("Тело запроса обязательно");
+		}
+		String guestName = dto.getGuestName() == null ? "" : dto.getGuestName().trim();
+		if (guestName.isEmpty() || guestName.length() > 200) {
+			throw new InvalidRequestException("Имя должно содержать от 1 до 200 символов");
+		}
+		String guestEmail = dto.getGuestEmail() == null ? "" : dto.getGuestEmail().trim();
+		if (guestEmail.isEmpty()
+				|| guestEmail.length() > 254
+				|| !EMAIL_PATTERN.matcher(guestEmail).matches()) {
+			throw new InvalidRequestException("Укажите корректный email");
+		}
+		Instant start = dto.getStart();
+		if (start == null) {
+			throw new InvalidRequestException("Укажите время начала встречи");
+		}
 
-    private final EventTypeRepository eventTypeRepository;
-    private final BookingRepository bookingRepository;
-    private final ScheduleService scheduleService;
-    private final TransactionTemplate transactionTemplate;
-    private final Clock clock;
-    private final ReentrantLock bookingLock = new ReentrantLock();
+		bookingLock.lock();
+		try {
+			return transactionTemplate.execute(status -> bookInTransaction(
+					eventTypeId,
+					start,
+					guestName,
+					guestEmail
+			));
+		} finally {
+			bookingLock.unlock();
+		}
+	}
 
-    public BookingDTO book(Long eventTypeId, BookingCreateDTO dto) {
-        if (dto == null) {
-            throw new InvalidRequestException("Тело запроса обязательно");
-        }
-        String guestName = dto.getGuestName() == null ? "" : dto.getGuestName().trim();
-        if (guestName.isEmpty() || guestName.length() > 200) {
-            throw new InvalidRequestException("Имя должно содержать от 1 до 200 символов");
-        }
-        String guestEmail = dto.getGuestEmail() == null ? "" : dto.getGuestEmail().trim();
-        if (guestEmail.isEmpty() || guestEmail.length() > 254 || !EMAIL_PATTERN.matcher(guestEmail).matches()) {
-            throw new InvalidRequestException("Укажите корректный email");
-        }
-        Instant start = dto.getStart();
-        if (start == null) {
-            throw new InvalidRequestException("Укажите время начала встречи");
-        }
+	private BookingDTO bookInTransaction(
+			Long eventTypeId,
+			Instant start,
+			String guestName,
+			String guestEmail
+	) {
+		EventType eventType = eventTypeRepository
+			.findById(eventTypeId)
+		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
+		int duration = eventType.getDurationMinutes();
+		scheduleService.validateDuration(duration);
+		if (!scheduleService.isValidSlotStart(start, duration)) {
+			throw new InvalidBookingTimeException(
+					"Выбранное время вне доступного расписания. Выберите другой слот."
+			);
+		}
+		Instant end = start.plus(Duration.ofMinutes(duration));
+		if (bookingRepository.existsByStartAtLessThanAndEndAtGreaterThan(end, start)) {
+			throw new SlotUnavailableException("Это время уже занято. Выберите другое время.");
+		}
+		Booking booking = new Booking(eventType, start, end, guestName, guestEmail, clock.instant());
+		Booking saved = bookingRepository.saveAndFlush(booking);
+		return BookingMapper.toDto(saved);
+	}
 
-        bookingLock.lock();
-        try {
-            return transactionTemplate.execute(status ->
-                    bookInTransaction(eventTypeId, start, guestName, guestEmail));
-        } finally {
-            bookingLock.unlock();
-        }
-    }
+	@Transactional(readOnly = true)
+	public List<BookingDTO> upcoming() {
+		return bookingRepository.findUpcoming(clock.instant()).stream().map(BookingMapper::toDto).toList();
+	}
 
-    private BookingDTO bookInTransaction(Long eventTypeId, Instant start, String guestName, String guestEmail) {
-        EventType eventType = eventTypeRepository.findById(eventTypeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
-        int duration = eventType.getDurationMinutes();
-        scheduleService.validateDuration(duration);
-        if (!scheduleService.isValidSlotStart(start, duration)) {
-            throw new InvalidBookingTimeException(
-                    "Выбранное время вне доступного расписания. Выберите другой слот."
-            );
-        }
-        Instant end = start.plus(Duration.ofMinutes(duration));
-        if (bookingRepository.existsByStartAtLessThanAndEndAtGreaterThan(end, start)) {
-            throw new SlotUnavailableException("Это время уже занято. Выберите другое время.");
-        }
-        Booking booking = new Booking(eventType, start, end, guestName, guestEmail, clock.instant());
-        Booking saved = bookingRepository.saveAndFlush(booking);
-        return BookingMapper.toDto(saved);
-    }
-
-    @Transactional(readOnly = true)
-    public List<BookingDTO> upcoming() {
-        return bookingRepository.findUpcoming(clock.instant()).stream()
-                .map(BookingMapper::toDto)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public boolean isSlotFree(Instant start, Instant end) {
-        return !bookingRepository.existsByStartAtLessThanAndEndAtGreaterThan(end, start);
-    }
+	@Transactional(readOnly = true)
+	public boolean isSlotFree(Instant start, Instant end) {
+		return !bookingRepository.existsByStartAtLessThanAndEndAtGreaterThan(end, start);
+	}
 }

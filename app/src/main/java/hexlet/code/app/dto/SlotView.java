@@ -6,7 +6,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class SlotView {
-
-    private final String startLabel;
-    private final String bookPath;
+	private final String startLabel;
+	private final String bookPath;
 }

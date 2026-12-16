@@ -16,27 +16,22 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EventType {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	@Column(nullable = false, length = 200)
+	private String title;
+	@Column(nullable = false, length = 2000)
+	private String description = "";
+	@Column(name = "duration_minutes", nullable = false)
+	private int durationMinutes;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false, length = 200)
-    private String title;
-
-    @Column(nullable = false, length = 2000)
-    private String description = "";
-
-    @Column(name = "duration_minutes", nullable = false)
-    private int durationMinutes;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
-
-    public EventType(String title, String description, int durationMinutes, Instant createdAt) {
-        this.title = title;
-        this.description = description;
-        this.durationMinutes = durationMinutes;
-        this.createdAt = createdAt;
-    }
+	public EventType(String title, String description, int durationMinutes, Instant createdAt) {
+		this.title = title;
+		this.description = description;
+		this.durationMinutes = durationMinutes;
+		this.createdAt = createdAt;
+	}
 }

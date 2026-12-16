@@ -7,7 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class SlotDTO {
-
-    private final Instant start;
-    private final Instant end;
+	private final Instant start;
+	private final Instant end;
 }

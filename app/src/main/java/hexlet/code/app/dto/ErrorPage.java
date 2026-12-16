@@ -6,9 +6,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class ErrorPage extends BasePage {
-
-    private final int status;
-    private final String message;
-    private final String backUrl;
-    private final String backLabel;
+	private final int status;
+	private final String message;
+	private final String backUrl;
+	private final String backLabel;
 }

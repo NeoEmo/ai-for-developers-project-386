@@ -8,10 +8,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class DayView {
-
-    private final LocalDate date;
-    private final String dateLabel;
-    private final String weekdayLabel;
-    private final boolean workDay;
-    private final List<SlotView> slots;
+	private final LocalDate date;
+	private final String dateLabel;
+	private final String weekdayLabel;
+	private final boolean workDay;
+	private final List<SlotView> slots;
 }

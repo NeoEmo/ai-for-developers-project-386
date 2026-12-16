@@ -8,11 +8,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class AvailabilityDTO {
-
-    private final Long eventTypeId;
-    private final String timezone;
-    private final LocalDate windowStart;
-    private final LocalDate windowEnd;
-    private final int stepMinutes;
-    private final List<SlotDayDTO> days;
+	private final Long eventTypeId;
+	private final String timezone;
+	private final LocalDate windowStart;
+	private final LocalDate windowEnd;
+	private final int stepMinutes;
+	private final List<SlotDayDTO> days;
 }

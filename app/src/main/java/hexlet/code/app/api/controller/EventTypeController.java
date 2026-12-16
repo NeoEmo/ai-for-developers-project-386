@@ -24,33 +24,32 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/event-types")
 @RequiredArgsConstructor
 public class EventTypeController {
+	private final EventTypeService eventTypeService;
+	private final AvailabilityService availabilityService;
+	private final BookingService bookingService;
 
-    private final EventTypeService eventTypeService;
-    private final AvailabilityService availabilityService;
-    private final BookingService bookingService;
+	@GetMapping
+	public List<EventTypeDTO> list() {
+		return eventTypeService.list();
+	}
 
-    @GetMapping
-    public List<EventTypeDTO> list() {
-        return eventTypeService.list();
-    }
+	@PostMapping
+	public ResponseEntity<EventTypeDTO> create(@Valid @RequestBody EventTypeCreateDTO dto) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(eventTypeService.create(dto));
+	}
 
-    @PostMapping
-    public ResponseEntity<EventTypeDTO> create(@Valid @RequestBody EventTypeCreateDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(eventTypeService.create(dto));
-    }
+	@GetMapping("/{id}")
+	public EventTypeDTO read(@PathVariable Long id) {
+		return eventTypeService.get(id);
+	}
 
-    @GetMapping("/{id}")
-    public EventTypeDTO read(@PathVariable Long id) {
-        return eventTypeService.get(id);
-    }
+	@GetMapping("/{id}/slots")
+	public AvailabilityDTO slots(@PathVariable Long id) {
+		return availabilityService.getAvailability(id);
+	}
 
-    @GetMapping("/{id}/slots")
-    public AvailabilityDTO slots(@PathVariable Long id) {
-        return availabilityService.getAvailability(id);
-    }
-
-    @PostMapping("/{id}/bookings")
-    public ResponseEntity<BookingDTO> book(@PathVariable Long id, @Valid @RequestBody BookingCreateDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(id, dto));
-    }
+	@PostMapping("/{id}/bookings")
+	public ResponseEntity<BookingDTO> book(@PathVariable Long id, @Valid @RequestBody BookingCreateDTO dto) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(id, dto));
+	}
 }

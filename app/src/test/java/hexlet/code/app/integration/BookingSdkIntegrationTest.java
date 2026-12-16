@@ -1,8 +1,5 @@
 package hexlet.code.app.integration;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import hexlet.code.app.repository.BookingRepository;
 import hexlet.code.app.repository.EventTypeRepository;
 import hexlet.code.app.sdk.api.BookingsApi;
@@ -19,6 +16,7 @@ import hexlet.code.app.sdk.model.SlotDay;
 import hexlet.code.app.support.MutableClock;
 import hexlet.code.app.support.TestClockConfig;
 import java.util.List;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,79 +29,86 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 @Import(TestClockConfig.class)
 class BookingSdkIntegrationTest {
+	@LocalServerPort
+	private int port;
+	@Autowired
+	private BookingRepository bookingRepository;
+	@Autowired
+	private EventTypeRepository eventTypeRepository;
+	@Autowired
+	private MutableClock clock;
+	private EventTypesApi eventTypesApi;
+	private BookingsApi bookingsApi;
 
-    @LocalServerPort
-    private int port;
+	@BeforeEach
+	void setUp() {
+		bookingRepository.deleteAll();
+		eventTypeRepository.deleteAll();
+		clock.reset();
 
-    @Autowired
-    private BookingRepository bookingRepository;
-    @Autowired
-    private EventTypeRepository eventTypeRepository;
-    @Autowired
-    private MutableClock clock;
+		ApiClient apiClient = new ApiClient();
+		apiClient.setBasePath("http://localhost:" + port);
+		eventTypesApi = new EventTypesApi(apiClient);
+		bookingsApi = new BookingsApi(apiClient);
+	}
 
-    private EventTypesApi eventTypesApi;
-    private BookingsApi bookingsApi;
+	@Test
+	void fullBookingFlowWorksThroughGeneratedSdk() throws Exception {
+		EventType created = eventTypesApi.createEventType(new EventTypeCreate()
+			.title("SDK встреча")
+		 .description("Проверка контракта")
+		 .durationMinutes(60)
+		);
 
-    @BeforeEach
-    void setUp() {
-        bookingRepository.deleteAll();
-        eventTypeRepository.deleteAll();
-        clock.reset();
+		Assertions.assertThat(created.getId()).isNotNull();
+		Assertions.assertThat(created.getTitle()).isEqualTo("SDK встреча");
+		Assertions.assertThat(created.getDurationMinutes()).isEqualTo(60);
 
-        ApiClient apiClient = new ApiClient();
-        apiClient.setBasePath("http://localhost:" + port);
-        eventTypesApi = new EventTypesApi(apiClient);
-        bookingsApi = new BookingsApi(apiClient);
-    }
+		List<EventType> eventTypes = eventTypesApi.listEventTypes();
+		Assertions.assertThat(eventTypes).extracting(EventType::getId).contains(created.getId());
+		Assertions.assertThat(eventTypesApi.getEventType(created.getId()).getTitle()).isEqualTo("SDK встреча");
 
-    @Test
-    void fullBookingFlowWorksThroughGeneratedSdk() throws Exception {
-        EventType created = eventTypesApi.createEventType(new EventTypeCreate()
-                .title("SDK встреча")
-                .description("Проверка контракта")
-                .durationMinutes(60));
+		Availability availability = eventTypesApi.getEventTypeSlots(created.getId());
+		Assertions.assertThat(availability.getEventTypeId()).isEqualTo(created.getId());
+		Assertions.assertThat(availability.getTimezone()).isEqualTo("Europe/Moscow");
+		Assertions.assertThat(availability.getDays()).hasSize(14);
 
-        assertThat(created.getId()).isNotNull();
-        assertThat(created.getTitle()).isEqualTo("SDK встреча");
-        assertThat(created.getDurationMinutes()).isEqualTo(60);
+		SlotDay firstWorkDay =
+				availability
+			.getDays()
+		 .stream()
+		 .filter(day -> !day.getSlots().isEmpty())
+		 .findFirst()
+		 .orElseThrow();
+		Slot firstSlot = firstWorkDay.getSlots().getFirst();
 
-        List<EventType> eventTypes = eventTypesApi.listEventTypes();
-        assertThat(eventTypes).extracting(EventType::getId).contains(created.getId());
-        assertThat(eventTypesApi.getEventType(created.getId()).getTitle()).isEqualTo("SDK встреча");
+		Booking booking = eventTypesApi.createBooking(
+				created.getId(),
+				new BookingCreate().start(firstSlot.getStart()).guestName("SDK Гость").guestEmail("sdk@example.com")
+		);
 
-        Availability availability = eventTypesApi.getEventTypeSlots(created.getId());
-        assertThat(availability.getEventTypeId()).isEqualTo(created.getId());
-        assertThat(availability.getTimezone()).isEqualTo("Europe/Moscow");
-        assertThat(availability.getDays()).hasSize(14);
+		Assertions.assertThat(booking.getId()).isNotNull();
+		Assertions.assertThat(booking.getEventTypeId()).isEqualTo(created.getId());
+		Assertions.assertThat(booking.getStart().toInstant()).isEqualTo(firstSlot.getStart().toInstant());
+		Assertions
+			.assertThat(booking.getEnd().toInstant())
+		 .isEqualTo(firstSlot.getStart().toInstant().plusSeconds(60 * 60));
 
-        SlotDay firstWorkDay = availability.getDays().stream()
-                .filter(day -> !day.getSlots().isEmpty())
-                .findFirst()
-                .orElseThrow();
-        Slot firstSlot = firstWorkDay.getSlots().getFirst();
+		Assertions
+			.assertThatThrownBy(() -> eventTypesApi.createBooking(
+				 created.getId(),
+				 new BookingCreate()
+				 	.start(firstSlot.getStart())
+				  .guestName("Другой гость")
+				  .guestEmail("other@example.com")
+		 ))
+		 .isInstanceOf(ApiException.class)
+		 .satisfies(ex -> Assertions.assertThat(((ApiException) ex).getCode()).isEqualTo(409));
 
-        Booking booking = eventTypesApi.createBooking(created.getId(), new BookingCreate()
-                .start(firstSlot.getStart())
-                .guestName("SDK Гость")
-                .guestEmail("sdk@example.com"));
-
-        assertThat(booking.getId()).isNotNull();
-        assertThat(booking.getEventTypeId()).isEqualTo(created.getId());
-        assertThat(booking.getStart().toInstant()).isEqualTo(firstSlot.getStart().toInstant());
-        assertThat(booking.getEnd().toInstant())
-                .isEqualTo(firstSlot.getStart().toInstant().plusSeconds(60 * 60));
-
-        assertThatThrownBy(() -> eventTypesApi.createBooking(created.getId(), new BookingCreate()
-                .start(firstSlot.getStart())
-                .guestName("Другой гость")
-                .guestEmail("other@example.com")))
-                .isInstanceOf(ApiException.class)
-                .satisfies(ex -> assertThat(((ApiException) ex).getCode()).isEqualTo(409));
-
-        List<Booking> upcoming = bookingsApi.listUpcomingBookings();
-        assertThat(upcoming).extracting(Booking::getId).contains(booking.getId());
-        assertThat(bookingsApi.listUpcomingBookings())
-                .allSatisfy(item -> assertThat(item.getEventTypeTitle()).isEqualTo("SDK встреча"));
-    }
+		List<Booking> upcoming = bookingsApi.listUpcomingBookings();
+		Assertions.assertThat(upcoming).extracting(Booking::getId).contains(booking.getId());
+		Assertions
+			.assertThat(bookingsApi.listUpcomingBookings())
+		 .allSatisfy(item -> Assertions.assertThat(item.getEventTypeTitle()).isEqualTo("SDK встреча"));
+	}
 }

@@ -8,6 +8,5 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class HomePage extends BasePage {
-
-    private final List<EventTypeDTO> eventTypes;
+	private final List<EventTypeDTO> eventTypes;
 }

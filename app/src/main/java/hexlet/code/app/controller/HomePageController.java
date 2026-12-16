@@ -11,14 +11,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 @RequiredArgsConstructor
 public class HomePageController {
+	private final EventTypeService eventTypeService;
 
-    private final EventTypeService eventTypeService;
-
-    @GetMapping("/")
-    public String index(Model model) {
-        HomePage page = new HomePage(eventTypeService.list());
-        FlashUtils.applyFlash(model, page);
-        model.addAttribute("page", page);
-        return "index";
-    }
+	@GetMapping("/")
+	public String index(Model model) {
+		HomePage page = new HomePage(eventTypeService.list());
+		FlashUtils.applyFlash(model, page);
+		model.addAttribute("page", page);
+		return "index";
+	}
 }
