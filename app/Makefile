@@ -11,22 +11,14 @@ endif
 setup:
 	$(GRADLEW) --no-daemon clean bootJar
 
-setup-win: setup
-
 start-jar: setup
 	java -jar $(JAR)
-
-start-jar-win: start-jar
 
 run:
 	$(GRADLEW) bootRun
 
-run-win: run
-
 test:
 	$(GRADLEW) test --rerun-tasks
-
-test-win: test
 
 build-css:
 	npm ci
