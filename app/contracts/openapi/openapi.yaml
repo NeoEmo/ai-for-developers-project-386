@@ -1,0 +1,385 @@
+openapi: 3.0.0
+info:
+  title: Calendar Booking API
+  version: 1.0.0
+  description: |2-
+      API сервиса бронирования календаря.
+
+      Владелец календаря один и предопределён, аутентификации нет.
+      Владелец создаёт типы встреч (название, описание, длительность) и видит
+      список предстоящих встреч всех типов. Гость выбирает тип встречи и
+      записывается на свободный слот.
+
+      Фиксированные правила записи:
+      - часовой пояс владельца: Europe/Moscow (UTC+3);
+      - рабочие дни: понедельник - пятница;
+      - рабочие часы: 09:00 - 18:00 по часовому поясу владельца;
+      - шаг доступных стартов: 30 минут (старты кратны 30 минутам от 09:00);
+      - окно записи: 14 календарных дней, начиная с завтрашнего дня
+        относительно текущей даты в часовом поясе владельца;
+      - длительность типа встречи: от 30 до 240 минут, кратна 30 минутам;
+      - длительность слота равна длительности выбранного типа встречи,
+        слот должен полностью помещаться в рабочие часы (окончание не позже 18:00);
+      - пересечение интервалов запрещено, включая частичное наложение разных
+        типов встреч; следующая встреча может начинаться в момент окончания
+        предыдущей (интервалы полуоткрытые: [start, end));
+      - прошедшие слоты недоступны.
+tags:
+  - name: EventTypes
+  - name: Bookings
+paths:
+  /api/bookings/upcoming:
+    get:
+      operationId: listUpcomingBookings
+      description: Список предстоящих встреч всех типов (время начала не раньше текущего момента), по возрастанию времени начала.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+      tags:
+        - Bookings
+  /api/event-types:
+    get:
+      operationId: listEventTypes
+      description: Список всех типов встреч.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventType'
+      tags:
+        - EventTypes
+    post:
+      operationId: createEventType
+      description: Создать тип встречи. Длительность должна быть от 30 до 240 минут и кратна 30.
+      parameters: []
+      responses:
+        '201':
+          description: Созданный тип встречи.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventType'
+        '400':
+          description: Некорректный запрос или данные.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - EventTypes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventTypeCreate'
+  /api/event-types/{id}:
+    get:
+      operationId: getEventType
+      description: Получить тип встречи по идентификатору.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventType'
+        '404':
+          description: Ресурс не найден.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - EventTypes
+  /api/event-types/{id}/bookings:
+    post:
+      operationId: createBooking
+      description: |2-
+          Записать гостя на слот типа встречи.
+
+          Время должно соответствовать правилам расписания (окно записи, рабочий день,
+          рабочие часы, шаг 30 минут, длительность типа встречи) и не пересекаться
+          с уже существующими записями. Проверка и сохранение атомарны: при двух
+          одновременных запросах на одно время успешной будет только одна запись.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '201':
+          description: Созданная запись на встречу.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Некорректный запрос или данные.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Ресурс не найден.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Конфликт: выбранное время уже занято другой встречей.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - EventTypes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+  /api/event-types/{id}/slots:
+    get:
+      operationId: getEventTypeSlots
+      description: Свободные слоты типа встречи на окно записи (14 календарных дней с завтрашнего дня).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+        '404':
+          description: Ресурс не найден.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - EventTypes
+components:
+  schemas:
+    Availability:
+      type: object
+      required:
+        - eventTypeId
+        - timezone
+        - windowStart
+        - windowEnd
+        - stepMinutes
+        - days
+      properties:
+        eventTypeId:
+          type: integer
+          format: int64
+          description: Идентификатор типа встречи.
+        timezone:
+          type: string
+          description: Часовой пояс владельца, в котором отображаются даты и время.
+        windowStart:
+          type: string
+          format: date
+          description: Первый день окна записи (завтра в часовом поясе владельца).
+        windowEnd:
+          type: string
+          format: date
+          description: День, следующий за последним днём окна записи (исключительная граница).
+        stepMinutes:
+          type: integer
+          format: int32
+          description: Шаг доступных стартов в минутах.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotDay'
+          description: Все 14 календарных дней окна записи в хронологическом порядке.
+      description: Доступные слоты для типа встречи на всё окно записи (14 календарных дней).
+    Booking:
+      type: object
+      required:
+        - id
+        - eventTypeId
+        - eventTypeTitle
+        - start
+        - end
+        - guestName
+        - guestEmail
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Идентификатор записи.
+        eventTypeId:
+          type: integer
+          format: int64
+          description: Идентификатор типа встречи.
+        eventTypeTitle:
+          type: string
+          description: Название типа встречи.
+        start:
+          type: string
+          format: date-time
+          description: Начало встречи (UTC).
+        end:
+          type: string
+          format: date-time
+          description: Окончание встречи (UTC).
+        guestName:
+          type: string
+          description: Имя гостя.
+        guestEmail:
+          type: string
+          description: Email гостя.
+        createdAt:
+          type: string
+          format: date-time
+          description: Момент создания записи (UTC).
+      description: Запись гостя на встречу.
+    BookingCreate:
+      type: object
+      required:
+        - start
+        - guestName
+        - guestEmail
+      properties:
+        start:
+          type: string
+          format: date-time
+          description: Начало выбранного свободного слота (UTC).
+        guestName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Имя гостя.
+        guestEmail:
+          type: string
+          maxLength: 254
+          format: email
+          description: Email гостя.
+      description: Данные для записи гостя на слот.
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Человекочитаемое сообщение об ошибке.
+        details:
+          type: array
+          items:
+            type: string
+          description: Подробности (например, список ошибок валидации).
+      description: Ответ с описанием ошибки.
+    EventType:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - durationMinutes
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Идентификатор типа встречи.
+        title:
+          type: string
+          description: Название типа встречи.
+        description:
+          type: string
+          description: Описание типа встречи.
+        durationMinutes:
+          type: integer
+          format: int32
+          description: Длительность встречи в минутах (30-240, кратна 30).
+        createdAt:
+          type: string
+          format: date-time
+          description: Момент создания (UTC).
+      description: Тип встречи, создаваемый владельцем календаря.
+    EventTypeCreate:
+      type: object
+      required:
+        - title
+        - durationMinutes
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Название типа встречи.
+        description:
+          type: string
+          maxLength: 2000
+          description: Описание типа встречи (может быть пустым).
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 30
+          maximum: 240
+          description: 'Длительность встречи в минутах: 30-240, кратна 30.'
+      description: Данные для создания типа встречи.
+    Slot:
+      type: object
+      required:
+        - start
+        - end
+      properties:
+        start:
+          type: string
+          format: date-time
+          description: Начало слота (UTC).
+        end:
+          type: string
+          format: date-time
+          description: Окончание слота (UTC).
+      description: Свободный интервал времени для записи.
+    SlotDay:
+      type: object
+      required:
+        - date
+        - slots
+      properties:
+        date:
+          type: string
+          format: date
+          description: Календарная дата в часовом поясе владельца.
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+          description: Свободные слоты дня в хронологическом порядке; пустой список для выходных и занятых дней.
+      description: Календарный день окна записи и свободные слоты в нём.
