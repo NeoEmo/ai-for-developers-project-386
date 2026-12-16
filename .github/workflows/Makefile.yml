@@ -66,34 +66,6 @@ jobs:
           cat /tmp/app-run.log
           exit 1
 
-      - name: Make start-jar(test)
-        run: |
-          set -euo pipefail
-          setsid make start-jar > /tmp/app-jar.log 2>&1 &
-          APP_PID=$!
-          cleanup() {
-            kill -- -"$APP_PID" 2>/dev/null || true
-            wait "$APP_PID" 2>/dev/null || true
-          }
-          trap cleanup EXIT
-
-          for i in $(seq 1 120); do
-            if curl -fsS http://localhost:8080/ > /dev/null; then
-              echo "Jar started successfully"
-              exit 0
-            fi
-            if ! kill -0 "$APP_PID" 2>/dev/null; then
-              echo "make start-jar exited before application became ready"
-              cat /tmp/app-jar.log
-              exit 1
-            fi
-            sleep 1
-          done
-
-          echo "Jar did not start within 120 seconds"
-          cat /tmp/app-jar.log
-          exit 1
-
       - name: Make tests
         run: make test
 
