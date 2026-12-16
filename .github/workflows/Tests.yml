@@ -17,6 +17,9 @@ jobs:
   build:
     name: Build and analyze
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -27,9 +30,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25
+          cache: 'gradle'
+          cache-dependency-path: |
+            app/gradle/wrapper/gradle-wrapper.properties
+            app/build.gradle.kts
 
-      - name: Mate gradlew executable
+      - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: run Tests
-        run: ./gradlew test
+      - name: Run tests
+        run: ./gradlew test --rerun-tasks
