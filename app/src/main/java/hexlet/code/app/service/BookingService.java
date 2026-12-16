@@ -65,6 +65,14 @@ public class BookingService {
 		}
 	}
 
+	@Transactional(readOnly = true)
+	public BookingDTO getById(Long id) {
+		return bookingRepository
+			.findById(id)
+		 .map(BookingMapper::toDto)
+		 .orElseThrow(() -> new ResourceNotFoundException("Запись не найдена: " + id));
+	}
+
 	private BookingDTO bookInTransaction(
 			Long eventTypeId,
 			Instant start,

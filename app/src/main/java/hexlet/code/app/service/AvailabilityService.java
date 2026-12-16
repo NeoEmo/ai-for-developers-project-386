@@ -4,6 +4,7 @@ import hexlet.code.app.config.ScheduleProperties;
 import hexlet.code.app.dto.booking.AvailabilityDTO;
 import hexlet.code.app.dto.booking.SlotDTO;
 import hexlet.code.app.dto.booking.SlotDayDTO;
+import hexlet.code.app.dto.booking.SlotStatusDTO;
 import hexlet.code.app.exception.ResourceNotFoundException;
 import hexlet.code.app.model.Booking;
 import hexlet.code.app.model.EventType;
@@ -28,9 +29,7 @@ public class AvailabilityService {
 
 	@Transactional(readOnly = true)
 	public AvailabilityDTO getAvailability(Long eventTypeId) {
-		EventType eventType = eventTypeRepository
-			.findById(eventTypeId)
-		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
+		EventType eventType = findEventType(eventTypeId);
 
 		LocalDate windowStart = scheduleService.windowStart();
 		LocalDate windowEnd = scheduleService.windowEnd();
@@ -71,8 +70,35 @@ public class AvailabilityService {
 	}
 
 	@Transactional(readOnly = true)
+	public List<SlotStatusDTO> getDaySlots(Long eventTypeId, LocalDate date) {
+		EventType eventType = findEventType(eventTypeId);
+		int duration = eventType.getDurationMinutes();
+		if (!scheduleService.isWithinWindow(date) || !scheduleService.isWorkDay(date)) {
+			return List.of();
+		}
+		Instant dayStart = scheduleService.startOfDay(date);
+		Instant dayEnd = scheduleService.startOfDay(date.plusDays(1));
+		List<Booking> bookings =
+				bookingRepository.findByEndAtGreaterThanAndStartAtLessThanOrderByStartAtAsc(dayStart, dayEnd);
+		Instant now = scheduleService.now();
+		List<SlotStatusDTO> result = new ArrayList<>();
+		for (Instant start : scheduleService.candidateStarts(date, duration)) {
+			Instant end = start.plus(Duration.ofMinutes(duration));
+			boolean available = !start.isBefore(now) && !overlapsAny(bookings, start, end);
+			result.add(new SlotStatusDTO(start, end, available));
+		}
+		return result;
+	}
+
+	@Transactional(readOnly = true)
 	public boolean isSlotOccupied(Instant start, Instant end) {
 		return bookingRepository.existsByStartAtLessThanAndEndAtGreaterThan(end, start);
+	}
+
+	private EventType findEventType(Long eventTypeId) {
+		return eventTypeRepository
+			.findById(eventTypeId)
+		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
 	}
 
 	private boolean overlapsAny(List<Booking> bookings, Instant start, Instant end) {

@@ -8,4 +8,5 @@ import lombok.Setter;
 public class BasePage {
 	private String flash;
 	private String flashType;
+	private String activeNav;
 }
