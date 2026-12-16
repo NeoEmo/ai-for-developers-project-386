@@ -18,6 +18,10 @@ For further reference, please consider the following sections:
 * [TypeSpec](https://typespec.io/docs/)
 * [Tailwind CSS CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
 * [Lombok](https://projectlombok.org/)
+* [mise](https://mise.jdx.dev/)
+* [Spotless](https://github.com/diffplug/spotless)
+* [JaCoCo](https://www.jacoco.org/jacoco/)
+* [GNU Make](https://www.gnu.org/software/make/manual/make.html)
 
 ### Additional Links
 
@@ -64,6 +68,33 @@ npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
 ```
 
 После изменения контракта запускайте генерацию OpenAPI и SDK, после изменения JTE-шаблонов — сборку CSS.
+
+## Инструменты и проверки
+
+Версии Java и Node закреплены в `mise.toml`:
+
+```bash
+mise install
+```
+
+Цели Makefile из корня проекта:
+
+```bash
+make setup      # сборка jar
+make run        # запуск приложения
+make test       # тесты
+make build-css  # сборка Tailwind CSS
+```
+
+Форматирование, тесты и покрытие:
+
+```bash
+cd app
+./gradlew spotlessApply
+./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification
+```
+
+Spotless не форматирует сгенерированный SDK (`app/sdk/java`). Порог JaCoCo — 80% строк (LINE) по коду приложения; HTML-отчёт находится в `app/build/reports/jacoco/test/html/`, XML — в `app/build/reports/jacoco/test/jacocoTestReport.xml`.
 
 ## Данные и конфигурация
 
