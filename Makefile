@@ -1,4 +1,4 @@
-.PHONY: setup setup-win start-jar start-jar-win run run-win test test-win build-css
+.PHONY: setup start-jar run test build-css
 
-setup setup-win start-jar start-jar-win run run-win test test-win build-css:
+setup start-jar run test build-css:
 	$(MAKE) -C app $@

@@ -1,4 +1,4 @@
-.PHONY: setup setup-win start-jar start-jar-win run run-win test test-win build-css
+.PHONY: setup start-jar run test build-css
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
