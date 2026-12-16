@@ -21,6 +21,8 @@ git clone https://github.com/NeoEmo/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
 ```
 
+Данные хранятся в H2-базе в файле `app/data/calendar` (при запуске из каталога `app` — `./data/calendar`); чтобы сбросить данные, остановите приложение и удалите этот файл.
+
 ## Использование
 
 <!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->

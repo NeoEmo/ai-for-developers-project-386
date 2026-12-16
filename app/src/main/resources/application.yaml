@@ -1,6 +1,40 @@
-gg:
-  jte:
-    development-mode: true
 spring:
   application:
     name: app
+  datasource:
+    url: ${APP_DATASOURCE_URL:jdbc:h2:file:./data/calendar}
+    driver-class-name: org.h2.Driver
+    username: ${APP_DATASOURCE_USERNAME:sa}
+    password: ${APP_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+gg:
+  jte:
+    development-mode: true
+app:
+  schedule:
+    timezone: Europe/Moscow
+    work-days:
+      - MONDAY
+      - TUESDAY
+      - WEDNESDAY
+      - THURSDAY
+      - FRIDAY
+    work-start: "09:00"
+    work-end: "18:00"
+    step-minutes: 30
+    window-days: 14
+    window-start-offset-days: 1
+    min-duration-minutes: 30
+    max-duration-minutes: 240
+    duration-step-minutes: 30

@@ -1,0 +1,74 @@
+# [ENG] Getting Started
+
+### Reference Documentation
+
+For further reference, please consider the following sections:
+
+* [Official Gradle documentation](https://docs.gradle.org)
+* [Spring Boot Gradle Plugin Reference Guide](https://docs.spring.io/spring-boot/4.1.3/gradle-plugin)
+* [Create an OCI image](https://docs.spring.io/spring-boot/4.1.3/gradle-plugin/packaging-oci-image.html)
+* [jte](https://jte.gg/)
+* [Spring Web MVC](https://docs.spring.io/spring-boot/4.1.3/reference/web/servlet.html)
+* [Validation](https://docs.spring.io/spring-boot/4.1.3/reference/io/validation.html)
+* [Spring Data JPA](https://docs.spring.io/spring-boot/4.1.3/reference/data/sql.html)
+* [Spring Security](https://docs.spring.io/spring-boot/4.1.3/reference/web/spring-security.html)
+* [H2 Database](https://h2database.com/html/main.html)
+* [OpenAPI Generator Gradle plugin](https://github.com/OpenAPITools/openapi-generator/tree/master/modules/openapi-generator-gradle-plugin)
+* [OpenAPI Generator Java client](https://openapi-generator.tech/docs/generators/java/)
+* [TypeSpec](https://typespec.io/docs/)
+* [Tailwind CSS CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
+* [Lombok](https://projectlombok.org/)
+
+### Additional Links
+
+These additional references should also help you:
+
+* [Gradle Build Scans – insights for your project's build](https://scans.gradle.com#gradle)
+
+## jte
+
+This project has been configured to use [jte precompiled templates](https://jte.gg/pre-compiling/).
+
+However, to ease development, those are not enabled out of the box.
+For production deployments, you should remove
+
+```properties
+gg.jte.development-mode=true
+```
+
+from the `application.properties` file and set
+
+```properties
+gg.jte.use-precompiled-templates=true
+```
+
+instead.
+For more details, please take a look at [the official documentation](https://jte.gg/spring-boot-starter-4/).
+
+---
+
+# [RU]
+
+## Контракт, SDK и сборка
+
+Контракт API описан на TypeSpec в `app/contracts/main.tsp`, сгенерированная спецификация OpenAPI 3.0 лежит в `app/contracts/openapi/openapi.yaml`, Java SDK — в `app/sdk/java` (пакет `hexlet.code.app.sdk`).
+
+```bash
+cd app
+npm install
+npm run api:generate        # TypeSpec -> contracts/openapi/openapi.yaml
+./gradlew openApiGenerate   # OpenAPI -> sdk/java
+npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
+./gradlew test
+./gradlew bootRun
+```
+
+После изменения контракта запускайте генерацию OpenAPI и SDK, после изменения JTE-шаблонов — сборку CSS.
+
+## Данные и конфигурация
+
+* Приложение использует H2 в файловом режиме: по умолчанию `./data/calendar` относительно каталога `app`. Чтобы сбросить данные, остановите приложение и удалите файл базы в `app/data/`.
+* Параметры подключения можно переопределить переменными окружения `APP_DATASOURCE_URL`, `APP_DATASOURCE_USERNAME`, `APP_DATASOURCE_PASSWORD`.
+* Правила расписания (часовой пояс, рабочие дни и часы, шаг слотов, окно записи, допустимые длительности) задаются в `app/src/main/resources/application.yaml` в секции `app.schedule`.
+* Авторизации нет по условиям прототипа: владелец предопределён, страница `/owner` общедоступна. Для браузерных POST-форм включена CSRF-защита; `/api/**` игнорирует CSRF, так как не использует cookie-аутентификацию.
+* Конкурентная запись защищена блокировкой и транзакцией в рамках одного экземпляра приложения.
