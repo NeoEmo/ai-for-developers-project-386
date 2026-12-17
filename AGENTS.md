@@ -43,3 +43,7 @@ Default canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `read
 ### Domain docs
 
 Single-context: glossary `GLOSSARY.md` at the repo root and decisions in `docs/adr/`. See `docs/agents/domain.md`.
+
+### Optional skills
+
+Additional `mattpocock/skills` are not installed by default. Review the catalog in `docs/agents/optional-skills.md` and agree during Plan before installing one.
