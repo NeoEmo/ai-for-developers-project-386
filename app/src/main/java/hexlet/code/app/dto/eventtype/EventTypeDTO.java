@@ -11,10 +11,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventTypeDTO {
-
-    private Long id;
-    private String title;
-    private String description;
-    private int durationMinutes;
-    private Instant createdAt;
+	private Long id;
+	private String title;
+	private String description;
+	private int durationMinutes;
+	private Instant createdAt;
 }

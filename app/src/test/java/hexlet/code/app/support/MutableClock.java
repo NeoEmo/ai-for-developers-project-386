@@ -6,41 +6,39 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 public class MutableClock extends Clock {
+	public static final Instant DEFAULT_INSTANT = Instant.parse("2026-12-16T10:00:00Z");
+	private volatile Instant instant;
+	private final ZoneId zone;
 
-    public static final Instant DEFAULT_INSTANT = Instant.parse("2026-12-16T10:00:00Z");
+	public MutableClock(Instant instant, ZoneId zone) {
+		this.instant = instant;
+		this.zone = zone;
+	}
 
-    private volatile Instant instant;
-    private final ZoneId zone;
+	public void setInstant(Instant instant) {
+		this.instant = instant;
+	}
 
-    public MutableClock(Instant instant, ZoneId zone) {
-        this.instant = instant;
-        this.zone = zone;
-    }
+	public void reset() {
+		this.instant = DEFAULT_INSTANT;
+	}
 
-    public void setInstant(Instant instant) {
-        this.instant = instant;
-    }
+	@Override
+	public ZoneId getZone() {
+		return zone;
+	}
 
-    public void reset() {
-        this.instant = DEFAULT_INSTANT;
-    }
+	@Override
+	public Clock withZone(ZoneId zone) {
+		return new MutableClock(instant, zone);
+	}
 
-    @Override
-    public ZoneId getZone() {
-        return zone;
-    }
+	@Override
+	public Instant instant() {
+		return instant;
+	}
 
-    @Override
-    public Clock withZone(ZoneId zone) {
-        return new MutableClock(instant, zone);
-    }
-
-    @Override
-    public Instant instant() {
-        return instant;
-    }
-
-    public static MutableClock utcDefault() {
-        return new MutableClock(DEFAULT_INSTANT, ZoneOffset.UTC);
-    }
+	public static MutableClock utcDefault() {
+		return new MutableClock(DEFAULT_INSTANT, ZoneOffset.UTC);
+	}
 }

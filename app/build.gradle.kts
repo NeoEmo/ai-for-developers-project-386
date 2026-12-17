@@ -4,6 +4,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("gg.jte.gradle") version "3.2.5"
     id("org.openapi.generator") version "7.28.0"
+    id("com.diffplug.spotless") version "8.12.0"
+    jacoco
 }
 
 group = "hexlet.code"
@@ -112,4 +114,77 @@ sourceSets {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+/**
+ * Spotless Configuration
+ * My personal Spotless config
+ */
+spotless {
+    java {
+        target("src/main/java/**/*.java", "src/test/java/**/*.java")
+
+        // Use the default importOrder configuration
+        importOrder()
+
+
+        leadingSpacesToTabs()
+        removeUnusedImports()
+
+        // or forbidWildcardImports(), see below
+        expandWildcardImports()
+
+        forbidModuleImports()
+        shortenFullyQualifiedTypes() // replaces fully-qualified type names with simple names + imports
+        replaceStaticImports() // replaces static imports with qualified references + imports, see below
+
+        // Cleanthat will refactor your code, but it may break your style: apply it before your formatter
+        cleanthat()     // has its own section below
+
+        princeOfSpace()
+            .indentStyle("TABS")
+            .indentSize(1)
+            .lineLength(105)
+            .wrapStyle("BALANCED")
+            .closingParenOnNewLine(true)
+            .trailingCommas(true)
+            .javaLanguageLevel(25)
+
+        tableTestFormatter() // has its own section below
+
+        formatAnnotations()  // fixes formatting of type annotations, see below
+    }
+}
+
+val jacocoExcludes = listOf("gg/jte/generated/**")
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(
+        sourceSets.main.get().output.asFileTree.matching { exclude(jacocoExcludes) }
+    )
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(
+        sourceSets.main.get().output.asFileTree.matching { exclude(jacocoExcludes) }
+    )
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }

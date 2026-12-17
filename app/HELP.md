@@ -18,6 +18,10 @@ For further reference, please consider the following sections:
 * [TypeSpec](https://typespec.io/docs/)
 * [Tailwind CSS CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
 * [Lombok](https://projectlombok.org/)
+* [mise](https://mise.jdx.dev/)
+* [Spotless](https://github.com/diffplug/spotless)
+* [JaCoCo](https://www.jacoco.org/jacoco/)
+* [GNU Make](https://www.gnu.org/software/make/manual/make.html)
 
 ### Additional Links
 
@@ -27,23 +31,10 @@ These additional references should also help you:
 
 ## jte
 
-This project has been configured to use [jte precompiled templates](https://jte.gg/pre-compiling/).
+This project uses [jte precompiled templates](https://jte.gg/pre-compiling/) by default.
+`application.yaml` sets `gg.jte.development-mode=false` and `gg.jte.use-precompiled-templates=true`, so the packaged jar and `bootRun` serve precompiled templates.
 
-However, to ease development, those are not enabled out of the box.
-For production deployments, you should remove
-
-```properties
-gg.jte.development-mode=true
-```
-
-from the `application.properties` file and set
-
-```properties
-gg.jte.use-precompiled-templates=true
-```
-
-instead.
-For more details, please take a look at [the official documentation](https://jte.gg/spring-boot-starter-4/).
+For template hot-reload during local development, set `gg.jte.development-mode=true` in an `application-dev.yaml` profile and run with `SPRING_PROFILES_ACTIVE=dev`. For more details, see [the official documentation](https://jte.gg/spring-boot-starter-4/).
 
 ---
 
@@ -64,6 +55,42 @@ npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
 ```
 
 После изменения контракта запускайте генерацию OpenAPI и SDK, после изменения JTE-шаблонов — сборку CSS.
+
+## Инструменты и проверки
+
+Версии Java и Node закреплены в `mise.toml`:
+
+```bash
+mise install
+```
+
+Все проверки одной командой:
+
+```bash
+mise run check   # или make check
+```
+
+Команда собирает jar, запускает Spotless, тесты (включая дымовой HTTP-тест приложения), JaCoCo и сборку Tailwind CSS.
+
+Цели Makefile из корня проекта:
+
+```bash
+make setup      # сборка jar
+make run        # запуск приложения
+make test       # тесты
+make build-css  # сборка Tailwind CSS
+make check      # все проверки: сборка, Spotless, тесты, JaCoCo, CSS, smoke
+```
+
+Форматирование, тесты и покрытие вручную:
+
+```bash
+cd app
+./gradlew spotlessApply
+./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification
+```
+
+Spotless не форматирует сгенерированный SDK (`app/sdk/java`). Порог JaCoCo — 80% строк (LINE) по коду приложения; HTML-отчёт находится в `app/build/reports/jacoco/test/html/`, XML — в `app/build/reports/jacoco/test/jacocoTestReport.xml`.
 
 ## Данные и конфигурация
 

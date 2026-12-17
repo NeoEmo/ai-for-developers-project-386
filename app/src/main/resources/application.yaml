@@ -20,7 +20,8 @@ server:
     include-exception: false
 gg:
   jte:
-    development-mode: true
+    development-mode: false
+    use-precompiled-templates: true
 app:
   schedule:
     timezone: Europe/Moscow

@@ -3,32 +3,25 @@
 @param HomePage page
 
 @template.layout.page(
-    page = page,
-    content = @`
-        <div class="mb-8">
-            <h1 class="text-3xl font-semibold">Типы встреч</h1>
-            <p class="mt-2 text-slate-600">Выберите тип встречи и запишитесь на свободное время. Запись доступна без регистрации.</p>
-        </div>
-        @if(page.getEventTypes().isEmpty())
-            <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <p class="text-slate-600">Пока нет ни одного типа встречи.</p>
-                <a href="/owner" class="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Создать в кабинете владельца</a>
-            </div>
-        @else
-            <div class="grid gap-4 sm:grid-cols-2">
-                @for(var type : page.getEventTypes())
-                    <a href="/event-types/${type.getId()}" class="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-400 hover:shadow">
-                        <div class="flex items-start justify-between gap-3">
-                            <h2 class="text-lg font-semibold">${type.getTitle()}</h2>
-                            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">${type.getDurationMinutes()} мин</span>
-                        </div>
-                        @if(!type.getDescription().isBlank())
-                            <p class="mt-2 text-sm text-slate-600">${type.getDescription()}</p>
-                        @endif
-                        <span class="mt-4 inline-block text-sm font-medium text-blue-700">Выбрать время →</span>
-                    </a>
-                @endfor
-            </div>
-        @endif
-    `
+	page = page,
+	content = @`
+		<div class="min-h-[calc(100vh-8rem)] bg-gradient-to-br from-sky-200 via-slate-50 to-orange-100">
+			<div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
+				<div>
+					<span class="inline-flex rounded-full bg-white/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 shadow-sm">Быстрая запись на звонок</span>
+					<h1 class="mt-8 text-6xl font-bold tracking-tight text-slate-950">Calendar</h1>
+					<p class="mt-6 max-w-xl text-xl leading-relaxed text-slate-600">Один экран, понятные слоты, быстрая бронь. Выберите время и запишитесь на звонок без лишних шагов.</p>
+					<a href="/event-types" class="mt-10 inline-flex items-center gap-3 rounded-xl bg-orange-500 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600">Записаться <span aria-hidden="true">→</span></a>
+				</div>
+				<div class="rounded-2xl border border-white/70 bg-white/85 p-8 shadow-xl backdrop-blur">
+					<h2 class="text-2xl font-bold text-slate-900">Что доступно прямо сейчас</h2>
+					<ul class="mt-6 space-y-4 text-slate-600">
+						<li>• Фиксированные 30-минутные слоты с 09:00 до 18:00.</li>
+						<li>• Проверка конфликта при бронировании.</li>
+						<li>• Просмотр предстоящих событий в отдельном разделе.</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	`
 )

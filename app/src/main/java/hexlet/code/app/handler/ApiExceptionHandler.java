@@ -17,38 +17,40 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice(basePackages = "hexlet.code.app.api.controller")
 public class ApiExceptionHandler {
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
+	}
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
-    }
+	@ExceptionHandler({InvalidRequestException.class, InvalidBookingTimeException.class})
+	public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(ex.getMessage()));
+	}
 
-    @ExceptionHandler({InvalidRequestException.class, InvalidBookingTimeException.class})
-    public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(ex.getMessage()));
-    }
+	@ExceptionHandler(SlotUnavailableException.class)
+	public ResponseEntity<ErrorResponse> handleConflict(SlotUnavailableException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(ex.getMessage()));
+	}
 
-    @ExceptionHandler(SlotUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(SlotUnavailableException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(ex.getMessage()));
-    }
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+		List<String> details = ex
+			.getBindingResult()
+		 .getFieldErrors()
+		 .stream()
+		 .map(error -> error.getField() + ": " + error.getDefaultMessage())
+		 .toList();
+		return ResponseEntity
+			.status(HttpStatus.BAD_REQUEST)
+		 .body(new ErrorResponse("Некорректные данные запроса", details));
+	}
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
-        List<String> details = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .toList();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse("Некорректные данные запроса", details));
-    }
-
-    @ExceptionHandler({
-            HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class
-    })
-    public ResponseEntity<ErrorResponse> handleMalformedRequest(Exception ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse("Некорректный запрос"));
-    }
+	@ExceptionHandler({
+			HttpMessageNotReadableException.class,
+			MethodArgumentTypeMismatchException.class,
+			MissingServletRequestParameterException.class,
+	})
+	public ResponseEntity<ErrorResponse> handleMalformedRequest(Exception ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("Некорректный запрос"));
+	}
 }

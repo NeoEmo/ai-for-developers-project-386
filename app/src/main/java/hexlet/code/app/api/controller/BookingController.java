@@ -12,11 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/bookings")
 @RequiredArgsConstructor
 public class BookingController {
+	private final BookingService bookingService;
 
-    private final BookingService bookingService;
-
-    @GetMapping("/upcoming")
-    public List<BookingDTO> upcoming() {
-        return bookingService.upcoming();
-    }
+	@GetMapping("/upcoming")
+	public List<BookingDTO> upcoming() {
+		return bookingService.upcoming();
+	}
 }

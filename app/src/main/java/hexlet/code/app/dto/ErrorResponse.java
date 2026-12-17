@@ -7,11 +7,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class ErrorResponse {
+	private final String message;
+	private final List<String> details;
 
-    private final String message;
-    private final List<String> details;
-
-    public ErrorResponse(String message) {
-        this(message, null);
-    }
+	public ErrorResponse(String message) {
+		this(message, null);
+	}
 }

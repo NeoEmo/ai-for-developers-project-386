@@ -40,3 +40,24 @@
 - `./gradlew test` — 33 теста, все успешны;
 - `npm run api:generate`, `./gradlew openApiGenerate`, `npm run build:css` — выполняются без ошибок;
 - ручная проверка страниц и API через запуск приложения.
+
+## Шаг 3. Полировка v1
+
+**Статус:** выполнен
+
+**Что сделано:**
+- Mise установлен глобально, версии Java (`temurin-25.0.1+8.0.LTS`) и Node (`26.15.0`) закреплены в `mise.toml`; оба workflow (`Tests.yml`, `Makefile.yml`) используют `jdx/mise-action@v5` вместо хардкода версий;
+- Spotless 8.12.0 настроен на ручной Java-код (`src/main/java`, `src/test/java`), сгенерированный SDK исключён; код отформатирован (`spotlessApply`), `spotlessCheck` добавлен в проверки;
+- JaCoCo настроен с `jacocoTestReport` (HTML/XML) и `jacocoTestCoverageVerification` (LINE >= 80%), проверка включена в `check` и CI; `lombok.config` включает `lombok.addLombokGeneratedAnnotation`, сгенерированные JTE-классы исключены из расчёта;
+- публичный фронтенд приведён к скриншотам из референса: лендинг `Calendar`, выбор типа встречи `/event-types`, 3-колоночный календарь `/event-types/{id}` (информация, месячная сетка с количеством свободных слотов, статусы слотов), подтверждение `/event-types/{id}/book`, успех `/event-types/{id}/book/success`, «Предстоящие события» `/bookings/upcoming`, кабинет владельца `/owner`;
+- добавлены серверные расчёты месячной сетки, статусов слотов дня (`AvailabilityService.getDaySlots`) и получения записи для success-страницы (`BookingService.getById`); русские форматы дат/времени в `TimeFormatter`;
+- Makefile стандартизирован (цели `setup`, `start-jar`, `run`, `test`, `build-css`, без win-вариантов), workflow `Makefile.yml` проверяет цели из корня;
+- тесты расширены до 38, добавлены `TimeFormatterTest`, `NamedRoutesTest`, сценарии новых страниц/статусов/ошибок;
+- обновлены `app/HELP.md` и `STEPS.md`.
+
+**Проверка:**
+- `mise install` — Java 25.0.1 Temurin, Node 26.15.0;
+- `mise run check` / `make check` — единая команда: сборка jar, Spotless, 39 тестов (включая HTTP smoke), JaCoCo (LINE ~94.9%, порог 80%) и сборка CSS;
+- `./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks` — 38 тестов, 0 падений;
+- workflow `Tests.yml` и `Makefile.yml` вызывают единую команду проверок, `jdx/mise-action` закреплён на полном SHA;
+- приложение запущено и страницы проверены визуально по скриншотам.

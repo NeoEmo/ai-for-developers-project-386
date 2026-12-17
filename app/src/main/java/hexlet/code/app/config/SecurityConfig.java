@@ -8,15 +8,14 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
-
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
-                .formLogin(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .logout(AbstractHttpConfigurer::disable);
-        return http.build();
-    }
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
+		 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+		 .formLogin(AbstractHttpConfigurer::disable)
+		 .httpBasic(AbstractHttpConfigurer::disable)
+		 .logout(AbstractHttpConfigurer::disable);
+		return http.build();
+	}
 }

@@ -8,7 +8,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class SlotDayDTO {
-
-    private final LocalDate date;
-    private final List<SlotDTO> slots;
+	private final LocalDate date;
+	private final List<SlotDTO> slots;
 }

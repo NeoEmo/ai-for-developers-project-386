@@ -1,16 +1,5 @@
 package hexlet.code.app.controller;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
-
 import hexlet.code.app.dto.booking.BookingCreateDTO;
 import hexlet.code.app.dto.eventtype.EventTypeCreateDTO;
 import hexlet.code.app.dto.eventtype.EventTypeDTO;
@@ -21,193 +10,478 @@ import hexlet.code.app.service.EventTypeService;
 import hexlet.code.app.support.MutableClock;
 import hexlet.code.app.support.TestClockConfig;
 import java.time.Instant;
+import org.assertj.core.api.Assertions;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(TestClockConfig.class)
 class PageControllerTest {
+	private static final String START = "2026-12-17T06:00:00Z";
+	private static final String START_ENCODED = "2026-12-17T06%3A00%3A00Z";
+	@Autowired
+	private MockMvc mockMvc;
+	@Autowired
+	private EventTypeService eventTypeService;
+	@Autowired
+	private BookingService bookingService;
+	@Autowired
+	private EventTypeRepository eventTypeRepository;
+	@Autowired
+	private BookingRepository bookingRepository;
+	@Autowired
+	private MutableClock clock;
 
-    @Autowired
-    private MockMvc mockMvc;
-    @Autowired
-    private EventTypeService eventTypeService;
-    @Autowired
-    private BookingService bookingService;
-    @Autowired
-    private EventTypeRepository eventTypeRepository;
-    @Autowired
-    private BookingRepository bookingRepository;
-    @Autowired
-    private MutableClock clock;
+	@BeforeEach
+	void setUp() {
+		bookingRepository.deleteAll();
+		eventTypeRepository.deleteAll();
+		clock.reset();
+	}
 
-    @BeforeEach
-    void setUp() {
-        bookingRepository.deleteAll();
-        eventTypeRepository.deleteAll();
-        clock.reset();
-    }
+	@Test
+	void showsLandingAndEventTypeSelection() throws Exception {
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("index"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Calendar")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Что доступно прямо сейчас"))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("href=\"/event-types\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")));
 
-    @Test
-    void showsEmptyHomePage() throws Exception {
-        mockMvc.perform(get("/"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("index"))
-                .andExpect(content().string(containsString("Календарь звонков")))
-                .andExpect(content().string(containsString("Пока нет ни одного типа встречи")));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("event-types/index"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Выберите тип встречи")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Пока нет доступных типов встреч"))
+		 );
 
-    @Test
-    void ownerCreatesEventTypeAndSeesIt() throws Exception {
-        mockMvc.perform(get("/owner"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("owner/index"))
-                .andExpect(content().string(containsString("Кабинет владельца")))
-                .andExpect(content().string(containsString("name=\"_csrf\"")));
+		EventTypeDTO type = createType("Запись на звонок", 30);
 
-        mockMvc.perform(post("/owner/event-types")
-                        .with(csrf())
-                        .param("title", "Созвон")
-                        .param("description", "Короткий созвон")
-                        .param("durationMinutes", "30"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/owner"));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Запись на звонок")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("30 мин")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("/event-types/" + type.getId()))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Выбрать время →")));
+	}
 
-        assertThat(eventTypeRepository.count()).isEqualTo(1);
+	@Test
+	void showsCalendarAndAllowsSelectingDateAndSlot() throws Exception {
+		EventTypeDTO type = createType("Запись на звонок", 30);
 
-        mockMvc.perform(get("/owner"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Созвон")))
-                .andExpect(content().string(containsString("Короткий созвон")))
-                .andExpect(content().string(containsString("Предстоящие встречи")));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}", type.getId()))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("event-types/show"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Запись на звонок")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Информация")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Календарь")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Статус слотов")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Выберите дату в календаре."))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Дата не выбрана")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Время не выбрано")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Нет слотов на этот день")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("декабрь 2026 г.")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("18 св.")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("month=2026-11")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("month=2027-01")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.not(Matchers.containsString("/book?start=")))
+		 );
 
-        mockMvc.perform(get("/"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Созвон")))
-                .andExpect(content().string(containsString("30 мин")));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}", type.getId())
+		  .param("month", "2026-12")
+		  .param("date", "2026-12-17")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("четверг, 17 декабря")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("09:00 - 09:30")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Свободно")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("30 мин")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.not(Matchers.containsString("/book?start=")))
+		 );
 
-    @Test
-    void ownerFormValidationAndCsrf() throws Exception {
-        mockMvc.perform(post("/owner/event-types")
-                        .param("title", "Без CSRF")
-                        .param("durationMinutes", "30"))
-                .andExpect(status().isForbidden());
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}", type.getId())
+		  .param("month", "2026-12")
+		  .param("date", "2026-12-17")
+		  .param("start", START)
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("09:00 - 09:30")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("/event-types/" + type.getId() + "/book?start=" + START_ENCODED))
+		 );
 
-        mockMvc.perform(post("/owner/event-types")
-                        .with(csrf())
-                        .param("title", "")
-                        .param("description", "Описание")
-                        .param("durationMinutes", "45"))
-                .andExpect(status().isBadRequest())
-                .andExpect(view().name("owner/index"))
-                .andExpect(content().string(containsString("Укажите название типа встречи")))
-                .andExpect(content().string(containsString("Описание")))
-                .andExpect(content().string(containsString("value=\"45\"")))
-                .andExpect(content().string(containsString("name=\"_csrf\"")));
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}", type.getId())
+		  .param("month", "bad")
+		  .param("date", "bad")
+		  .param("start", "bad")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Дата не выбрана")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Выберите дату в календаре."))
+		 );
+	}
 
-        assertThat(eventTypeRepository.count()).isZero();
-    }
+	@Test
+	void marksOccupiedSlotsAndHandlesUnavailableDates() throws Exception {
+		EventTypeDTO type = createType("Запись на звонок", 30);
+		bookingService.book(
+				type.getId(),
+				new BookingCreateDTO(Instant.parse(START), "Пётр", "petr@example.com")
+		);
 
-    @Test
-    void showsEventTypeCalendarWithSlots() throws Exception {
-        EventTypeDTO type = createType("Консультация", 60);
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}", type.getId())
+		  .param("month", "2026-12")
+		  .param("date", "2026-12-17")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Занято")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("17 св.")));
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}", type.getId())
+		  .param("month", "2026-12")
+		  .param("date", "2026-12-17")
+		  .param("start", START)
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Время не выбрано")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.not(Matchers.containsString("/book?start=")))
+		 );
 
-        mockMvc.perform(get("/event-types/{id}", type.getId()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("event-types/show"))
-                .andExpect(content().string(containsString("Консультация")))
-                .andExpect(content().string(containsString("Длительность: 60 мин")))
-                .andExpect(content().string(containsString("17.12.2026")))
-                .andExpect(content().string(containsString("09:00–10:00")))
-                .andExpect(content().string(containsString("Выходной день")))
-                .andExpect(content().string(containsString(
-                        "/event-types/" + type.getId() + "/book?start=2026-12-17T06%3A00%3A00Z")));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}", type.getId()).param("date", "2026-12-19"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("На эту дату нет слотов.")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Нет слотов на этот день")));
 
-    @Test
-    void guestSeesBookingFormAndBooksSlot() throws Exception {
-        EventTypeDTO type = createType("Консультация", 60);
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}", type.getId()).param("date", "2026-12-31"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Дата не выбрана")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Выберите дату в календаре."))
+		 );
+	}
 
-        mockMvc.perform(get("/event-types/{id}/book", type.getId())
-                        .param("start", "2026-12-17T06:00:00Z"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("bookings/new"))
-                .andExpect(content().string(containsString("Запись на встречу")))
-                .andExpect(content().string(containsString("17.12.2026, 09:00–10:00")))
-                .andExpect(content().string(containsString("name=\"_csrf\"")))
-                .andExpect(content().string(containsString("value=\"2026-12-17T06:00:00Z\"")));
+	@Test
+	void showsBookingConfirmationAndCreatesBookingSuccessfully() throws Exception {
+		EventTypeDTO type = createType("Запись на звонок", 30);
 
-        mockMvc.perform(post("/event-types/{id}/book", type.getId())
-                        .with(csrf())
-                        .param("start", "2026-12-17T06:00:00Z")
-                        .param("guestName", "Анна")
-                        .param("guestEmail", "anna@example.com"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/event-types/" + type.getId()));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", type.getId()).param("start", START))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("bookings/new"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Подтверждение записи")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Изменить")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("четверг, 17 декабря")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("09:00 - 09:30")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("30 мин")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("placeholder=\"Имя\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Подтвердить запись")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("name=\"start\" value=\"" + START + "\""))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("date=2026-12-17")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Запись на звонок")));
 
-        assertThat(bookingRepository.count()).isEqualTo(1);
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}/book", type.getId())
+		  .param("start", "2026-12-17T07:15:00Z")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection())
+		 .andExpect(MockMvcResultMatchers.redirectedUrl(
+				 "/event-types/" + type.getId() + "?month=2026-12&date=2026-12-17"
+		 ));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", type.getId()).param("start", "bad"))
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection())
+		 .andExpect(MockMvcResultMatchers.redirectedUrl("/event-types/" + type.getId()));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", type.getId()))
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection())
+		 .andExpect(MockMvcResultMatchers.redirectedUrl("/event-types/" + type.getId()));
 
-        mockMvc.perform(get("/event-types/{id}/book", type.getId())
-                        .param("start", "2026-12-17T06:00:00Z"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/event-types/" + type.getId()));
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/event-types/{id}/book", type.getId())
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("start", START)
+		  .param("guestName", "Анна")
+		  .param("guestEmail", "anna@example.com")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection());
 
-        mockMvc.perform(get("/owner"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Анна")))
-                .andExpect(content().string(containsString("anna@example.com")));
-    }
+		var booking = bookingRepository.findAll().getFirst();
+		Assertions.assertThat(booking.getGuestName()).isEqualTo("Анна");
 
-    @Test
-    void bookingFormValidationAndOccupiedSlot() throws Exception {
-        EventTypeDTO type = createType("Консультация", 60);
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}/book/success", type.getId())
+		  .param("bookingId", booking.getId().toString())
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("bookings/success"))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Бронь подтверждена. До встречи!"))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Забронировать еще")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("четверг, 17 декабря")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("09:00 - 09:30")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("30 мин")));
 
-        mockMvc.perform(post("/event-types/{id}/book", type.getId())
-                        .with(csrf())
-                        .param("start", "2026-12-17T06:00:00Z")
-                        .param("guestName", "Анна")
-                        .param("guestEmail", "bad-email"))
-                .andExpect(status().isBadRequest())
-                .andExpect(view().name("bookings/new"))
-                .andExpect(content().string(containsString("Укажите корректный email")))
-                .andExpect(content().string(containsString("value=\"bad-email\"")))
-                .andExpect(content().string(containsString("name=\"_csrf\"")));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/bookings/upcoming"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("bookings/upcoming"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Анна")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("anna@example.com")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Слот: 2026-12-17-09:00")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Создано: 16.12.2026, 13:00"))
+		 );
 
-        assertThat(bookingRepository.count()).isZero();
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/owner"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Кабинет владельца")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Анна")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("anna@example.com")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("17.12.2026, 09:00 - 09:30"))
+		 );
+	}
 
-        bookingService.book(type.getId(),
-                new BookingCreateDTO(Instant.parse("2026-12-17T06:00:00Z"), "Пётр", "petr@example.com"));
+	@Test
+	void validatesBookingAndReportsConflicts() throws Exception {
+		EventTypeDTO type = createType("Запись на звонок", 30);
 
-        mockMvc.perform(post("/event-types/{id}/book", type.getId())
-                        .with(csrf())
-                        .param("start", "2026-12-17T06:00:00Z")
-                        .param("guestName", "Анна")
-                        .param("guestEmail", "anna@example.com"))
-                .andExpect(status().isConflict())
-                .andExpect(view().name("error/error"))
-                .andExpect(content().string(containsString("Это время уже занято")));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/event-types/{id}/book", type.getId())
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("start", START)
+		  .param("guestName", "Анна")
+		  .param("guestEmail", "bad-email")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isBadRequest())
+		 .andExpect(MockMvcResultMatchers.view().name("bookings/new"))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Укажите корректный email"))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("value=\"bad-email\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")));
+		Assertions.assertThat(bookingRepository.count()).isZero();
 
-    @Test
-    void showsNotFoundPage() throws Exception {
-        mockMvc.perform(get("/event-types/{id}", 999))
-                .andExpect(status().isNotFound())
-                .andExpect(view().name("error/error"))
-                .andExpect(content().string(containsString("Ошибка 404")))
-                .andExpect(content().string(containsString("Страница не найдена")))
-                .andExpect(content().string(not(containsString("Exception"))));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/event-types/{id}/book", type.getId())
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("start", "bad")
+		  .param("guestName", "Анна")
+		  .param("guestEmail", "anna@example.com")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isBadRequest())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Некорректное время записи"))
+		 );
 
-    private EventTypeDTO createType(String title, int durationMinutes) {
-        return eventTypeService.create(new EventTypeCreateDTO(title, "Описание", durationMinutes));
-    }
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/event-types/{id}/book", type.getId())
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("start", "2026-12-17T07:15:00Z")
+		  .param("guestName", "Анна")
+		  .param("guestEmail", "anna@example.com")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isBadRequest())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("вне доступного расписания"))
+		 );
+
+		bookingService.book(
+				type.getId(),
+				new BookingCreateDTO(Instant.parse(START), "Пётр", "petr@example.com")
+		);
+
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/event-types/{id}/book", type.getId())
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("start", START)
+		  .param("guestName", "Анна")
+		  .param("guestEmail", "anna@example.com")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isConflict())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Это время уже занято")));
+
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", type.getId()).param("start", START))
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection())
+		 .andExpect(MockMvcResultMatchers.redirectedUrl(
+				 "/event-types/" + type.getId() + "?month=2026-12&date=2026-12-17"
+		 ));
+	}
+
+	@Test
+	void handlesOwnerPageNotFoundAndUpcomingEmpty() throws Exception {
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/owner"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Кабинет владельца")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")));
+
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/owner/event-types")
+		  .param("title", "Без CSRF")
+		  .param("durationMinutes", "30")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isForbidden());
+
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/owner/event-types")
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("title", "")
+		  .param("description", "Описание")
+		  .param("durationMinutes", "45")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isBadRequest())
+		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Укажите название типа встречи"))
+		 )
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("value=\"45\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")));
+
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.post("/owner/event-types")
+		  .with(SecurityMockMvcRequestPostProcessors.csrf())
+		  .param("title", "Созвон")
+		  .param("description", "Короткий созвон")
+		  .param("durationMinutes", "30")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().is3xxRedirection())
+		 .andExpect(MockMvcResultMatchers.redirectedUrl("/owner"));
+		Assertions.assertThat(eventTypeRepository.count()).isEqualTo(1);
+
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/bookings/upcoming"))
+		 .andExpect(MockMvcResultMatchers.status().isOk())
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Предстоящих событий пока нет."))
+		 );
+
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}", 999))
+		 .andExpect(MockMvcResultMatchers.status().isNotFound())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Ошибка 404")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Страница не найдена")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.not(Matchers.containsString("Exception"))));
+
+		EventTypeDTO typeA = createType("A", 30);
+		EventTypeDTO typeB = createType("B", 30);
+		bookingService.book(
+				typeA.getId(),
+				new BookingCreateDTO(Instant.parse(START), "Анна", "anna@example.com")
+		);
+		var booking = bookingRepository.findAll().getFirst();
+
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}/book/success", typeB.getId())
+		  .param("bookingId", booking.getId().toString())
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isNotFound())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Страница не найдена")));
+		mockMvc
+			.perform(MockMvcRequestBuilders
+		 	.get("/event-types/{id}/book/success", typeA.getId())
+		  .param("bookingId", "999")
+		 )
+		 .andExpect(MockMvcResultMatchers.status().isNotFound())
+		 .andExpect(MockMvcResultMatchers.view().name("error/error"));
+		mockMvc
+			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", 999).param("start", START))
+		 .andExpect(MockMvcResultMatchers.status().isNotFound());
+	}
+
+	private EventTypeDTO createType(String title, int durationMinutes) {
+		return eventTypeService.create(new EventTypeCreateDTO(title, "Описание", durationMinutes));
+	}
 }
