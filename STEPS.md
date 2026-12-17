@@ -57,6 +57,7 @@
 
 **Проверка:**
 - `mise install` — Java 25.0.1 Temurin, Node 26.15.0;
-- `./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks` — 38 тестов, 0 падений, покрытие LINE ~94.9% (порог 80%);
-- `npm run build:css` — CSS собран;
-- `make setup`, `make test`, `make build-css` — выполняются; приложение запущено и страницы проверены визуально по скриншотам.
+- `mise run check` / `make check` — единая команда: сборка jar, Spotless, 38 тестов, JaCoCo (LINE ~94.9%, порог 80%), сборка CSS и smoke-проверка приложения;
+- `./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks` — 38 тестов, 0 падений;
+- workflow `Tests.yml` и `Makefile.yml` вызывают единую команду проверок, `jdx/mise-action` закреплён на полном SHA;
+- приложение запущено и страницы проверены визуально по скриншотам.

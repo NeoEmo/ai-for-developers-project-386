@@ -31,23 +31,10 @@ These additional references should also help you:
 
 ## jte
 
-This project has been configured to use [jte precompiled templates](https://jte.gg/pre-compiling/).
+This project uses [jte precompiled templates](https://jte.gg/pre-compiling/) by default.
+`application.yaml` sets `gg.jte.development-mode=false` and `gg.jte.use-precompiled-templates=true`, so the packaged jar and `bootRun` serve precompiled templates.
 
-However, to ease development, those are not enabled out of the box.
-For production deployments, you should remove
-
-```properties
-gg.jte.development-mode=true
-```
-
-from the `application.properties` file and set
-
-```properties
-gg.jte.use-precompiled-templates=true
-```
-
-instead.
-For more details, please take a look at [the official documentation](https://jte.gg/spring-boot-starter-4/).
+For template hot-reload during local development, set `gg.jte.development-mode=true` in an `application-dev.yaml` profile and run with `SPRING_PROFILES_ACTIVE=dev`. For more details, see [the official documentation](https://jte.gg/spring-boot-starter-4/).
 
 ---
 
@@ -77,6 +64,14 @@ npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
 mise install
 ```
 
+Все проверки одной командой:
+
+```bash
+mise run check   # или make check
+```
+
+Команда собирает jar, запускает Spotless, тесты, JaCoCo, сборку Tailwind CSS и smoke-проверку запуска приложения.
+
 Цели Makefile из корня проекта:
 
 ```bash
@@ -84,9 +79,10 @@ make setup      # сборка jar
 make run        # запуск приложения
 make test       # тесты
 make build-css  # сборка Tailwind CSS
+make check      # все проверки: сборка, Spotless, тесты, JaCoCo, CSS, smoke
 ```
 
-Форматирование, тесты и покрытие:
+Форматирование, тесты и покрытие вручную:
 
 ```bash
 cd app
