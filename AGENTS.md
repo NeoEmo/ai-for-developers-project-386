@@ -12,6 +12,7 @@
 - [README.md](README.md) Human write-only
 - Вся папка .opencode Human write-only
 - Прямой референс проекта - [Cal.com](https://cal.com/)
+- До стабилизации команд они хранятся в [HELP.md](app/HELP.md)
 
 ## Как мы работаем
 
