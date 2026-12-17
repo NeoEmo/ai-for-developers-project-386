@@ -1,4 +1,4 @@
-.PHONY: setup start-jar run test build-css
+.PHONY: setup start-jar run test build-css check
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
@@ -23,3 +23,8 @@ test:
 build-css:
 	npm ci
 	npm run build:css
+
+check: setup
+	$(GRADLEW) spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
+	$(MAKE) build-css
+	node scripts/smoke.mjs
