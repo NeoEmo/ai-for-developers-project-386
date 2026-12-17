@@ -19,5 +19,5 @@ description = "Build Tailwind CSS"
 run = "make build-css"
 
 [tasks.check]
-description = "Run all checks: build, lint, tests, coverage, CSS and smoke test"
+description = "Run all checks: build, lint, tests, HTTP smoke, coverage and CSS"
 run = "make check"

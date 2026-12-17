@@ -70,7 +70,7 @@ mise install
 mise run check   # или make check
 ```
 
-Команда собирает jar, запускает Spotless, тесты, JaCoCo, сборку Tailwind CSS и smoke-проверку запуска приложения.
+Команда собирает jar, запускает Spotless, тесты (включая дымовой HTTP-тест приложения), JaCoCo и сборку Tailwind CSS.
 
 Цели Makefile из корня проекта:
 

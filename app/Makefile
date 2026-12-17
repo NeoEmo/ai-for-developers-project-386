@@ -27,4 +27,3 @@ build-css:
 check: setup
 	$(GRADLEW) spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
 	$(MAKE) build-css
-	node scripts/smoke.mjs
