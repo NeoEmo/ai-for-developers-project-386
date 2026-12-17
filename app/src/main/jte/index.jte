@@ -11,7 +11,10 @@
 					<span class="inline-flex rounded-full bg-white/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 shadow-sm">Быстрая запись на звонок</span>
 					<h1 class="mt-8 text-6xl font-bold tracking-tight text-slate-950">Calendar</h1>
 					<p class="mt-6 max-w-xl text-xl leading-relaxed text-slate-600">Один экран, понятные слоты, быстрая бронь. Выберите время и запишитесь на звонок без лишних шагов.</p>
-					<a href="/event-types" class="mt-10 inline-flex items-center gap-3 rounded-xl bg-orange-500 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600">Записаться <span aria-hidden="true">→</span></a>
+					<a href="/event-types" class="cta-book relative isolate mt-10 inline-flex items-center gap-3 overflow-hidden rounded-xl bg-orange-500 px-8 py-4 text-lg font-semibold text-white">
+						<span class="relative z-10">Записаться</span>
+						<span aria-hidden="true" class="cta-arrow relative z-10">→</span>
+					</a>
 				</div>
 				<div class="rounded-2xl border border-white/70 bg-white/85 p-8 shadow-xl backdrop-blur">
 					<h2 class="text-2xl font-bold text-slate-900">Что доступно прямо сейчас</h2>
