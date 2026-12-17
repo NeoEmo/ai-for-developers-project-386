@@ -5,6 +5,9 @@
 - `setup-matt-pocock-skills`
 - `triage`
 - `implement-spec`
+- `grill-with-docs`
+- `grilling`
+- `domain-modeling`
 
 Остальные скиллы `mattpocock/skills` не установлены. Если на этапе **Plan** выяснится, что для задачи нужен один из них, его можно установить после обсуждения и согласования в Plan:
 
@@ -14,14 +17,13 @@ npx skills@latest add mattpocock/skills --agent opencode --project --skill <name
 
 Можно указать несколько `--skill` или выбрать скиллы интерактивно; после установки обновляется `skills-lock.json`.
 
-> Примечание: `implement-spec` при полном запуске ссылается на `tdd` и `code-review`, а `triage` — на `grilling` и `domain-modeling`. Они не установлены; если понадобится полный сценарий, добавь их после обсуждения в Plan.
+> Примечание: `implement-spec` при полном запуске ссылается на `tdd` и `code-review` — они не установлены; если понадобится полный сценарий, добавь их после обсуждения в Plan. `triage` ссылается на `grilling` и `domain-modeling` — они уже установлены.
 
 Скиллы из `misc/`, `in-progress/` и `deprecated/` в таблицу не включены и по умолчанию не рекомендуются.
 
 | name | description |
 |---|---|
 | `ask-matt` | Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo. |
-| `grill-with-docs` | Grilling session that also builds the project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline. |
 | `improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
 | `to-spec` | Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesis of what you've already discussed. |
 | `to-tickets` | Break a plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the tracker. |
@@ -32,7 +34,6 @@ npx skills@latest add mattpocock/skills --agent opencode --project --skill <name
 | `diagnosing-bugs` | Disciplined diagnosis loop for hard bugs and performance regressions: reproduce, minimise, hypothesise, instrument, fix, regression-test. |
 | `research` | Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo. |
 | `tdd` | Test-driven development with a red-green-refactor loop; builds features or fixes bugs one vertical slice at a time. |
-| `domain-modeling` | Actively build and sharpen the project's domain model: challenge terms against the glossary, stress-test scenarios, update `GLOSSARY.md` and ADRs. |
 | `codebase-design` | Shared discipline and vocabulary for designing deep modules: a lot of behaviour behind a small interface, placed at a clean seam. |
 | `code-review` | Two-axis review of changes since a fixed point: Standards (repo standards + Fowler smells) and Spec (matches originating issue/spec), via parallel sub-agents. |
 | `pr` | Shape of a pull request body: smallest visual summary, before/after evidence, and merge-danger call. |
@@ -42,7 +43,6 @@ npx skills@latest add mattpocock/skills --agent opencode --project --skill <name
 | `teach` | Teach the user a new skill or concept over multiple sessions, using the current directory as a stateful workspace. |
 | `to-questionnaire` | Turn a decision into a Markdown questionnaire for the one person who can answer it. |
 | `wait-what` | Re-pitch a message that didn't land with the missing context, using the project's `GLOSSARY.md` vocabulary. |
-| `grilling` | Reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`. |
 | `writing-for-agents` | Writing documents for agents: skills, `AGENTS.md`/`CLAUDE.md`, and docs reached by a pointer. |
 
 Перед установкой скилла на этапе Plan проверь, не дублирует ли он уже существующий проектный скилл: `spring-jte-structure`, `cve-research`, `github-issue`. Например, `pr` задаёт свой формат PR-описания, а `research` частично пересекается с `cve-research` по теме исследований.
