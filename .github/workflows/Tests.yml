@@ -2,9 +2,6 @@ name: Tests
 
 on:
   push:
-    branches:
-      - main
-      - AiWorking
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
@@ -17,18 +14,12 @@ jobs:
   build:
     name: Build and analyze
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
-      - name: Run tests and quality checks
-        run: ./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
+      - name: Run all checks
+        run: mise run check

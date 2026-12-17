@@ -2,9 +2,6 @@ name: Makefile
 
 on:
   push:
-    branches:
-      - main
-      - AiWorking
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
@@ -22,41 +19,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
 
-      - name: Make setup
-        run: make setup
-
-      - name: Make run(test)
-        run: |
-          set -euo pipefail
-          setsid make run > /tmp/app-run.log 2>&1 &
-          APP_PID=$!
-          cleanup() {
-            kill -- -"$APP_PID" 2>/dev/null || true
-            wait "$APP_PID" 2>/dev/null || true
-          }
-          trap cleanup EXIT
-
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:8080/ > /dev/null; then
-              echo "Application started successfully"
-              exit 0
-            fi
-            if ! kill -0 "$APP_PID" 2>/dev/null; then
-              echo "make run exited before application became ready"
-              cat /tmp/app-run.log
-              exit 1
-            fi
-            sleep 1
-          done
-
-          echo "Application did not start within 60 seconds"
-          cat /tmp/app-run.log
-          exit 1
-
-      - name: Make tests
-        run: make test
-
-      - name: Make Tailwind
-        run: make build-css
+      - name: Make check
+        run: make check
