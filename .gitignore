@@ -9,6 +9,8 @@ build/
 ### project ###
 node_modules/
 app/data/
+playwright-report/
+test-results/
 
 ### STS ###
 .apt_generated
