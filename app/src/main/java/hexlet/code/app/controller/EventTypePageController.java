@@ -205,7 +205,7 @@ public class EventTypePageController {
 		if (start == null) {
 			return errorPage(
 					HttpStatus.BAD_REQUEST,
-					"Некорректное время записи. Выберите слот заново.",
+					"Некорректное время бронирования. Выберите слот заново.",
 					NamedRoutes.eventTypePath(id)
 			);
 		}
@@ -257,7 +257,7 @@ public class EventTypePageController {
 		EventTypeDTO eventType = eventTypeService.get(id);
 		BookingDTO booking = bookingService.getById(bookingId);
 		if (!eventType.getId().equals(booking.getEventTypeId())) {
-			throw new ResourceNotFoundException("Запись не найдена: " + bookingId);
+			throw new ResourceNotFoundException("Бронирование не найдено: " + bookingId);
 		}
 		LocalDate date = timeFormatter.toLocalDate(booking.getStart());
 		List<SlotStatusDTO> daySlots = availabilityService.getDaySlots(id, date);

@@ -107,14 +107,14 @@ public class ScheduleService {
 
 	public void validateDuration(Integer durationMinutes) {
 		if (durationMinutes == null) {
-			throw new InvalidRequestException("Укажите длительность встречи");
+			throw new InvalidRequestException("Укажите длительность события");
 		}
 		int min = properties.getMinDurationMinutes();
 		int max = properties.getMaxDurationMinutes();
 		int step = properties.getDurationStepMinutes();
 		if (durationMinutes < min || durationMinutes > max || durationMinutes % step != 0) {
 			throw new InvalidRequestException(
-					"Длительность встречи должна быть от " + min + " до " + max + " минут и кратна " + step
+					"Длительность события должна быть от " + min + " до " + max + " минут и кратна " + step
 			);
 		}
 	}

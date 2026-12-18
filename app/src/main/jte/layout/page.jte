@@ -29,12 +29,12 @@
 				page != null && "booking".equals(page.getActiveNav())
 					? "bg-slate-100 font-semibold text-slate-900"
 					: "text-slate-600 hover:text-slate-900"
-			}">Записаться</a>
+			}">Забронировать</a>
 			<a href="/bookings/upcoming" class="rounded-lg px-4 py-2 ${
 				page != null && "upcoming".equals(page.getActiveNav())
 					? "bg-slate-100 font-semibold text-slate-900"
 					: "text-slate-600 hover:text-slate-900"
-			}">Предстоящие события</a>
+			}">Предстоящие бронирования</a>
 		</div>
 	</nav>
 </header>

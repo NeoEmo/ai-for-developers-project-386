@@ -49,7 +49,7 @@ public class BookingService {
 		}
 		Instant start = dto.getStart();
 		if (start == null) {
-			throw new InvalidRequestException("Укажите время начала встречи");
+			throw new InvalidRequestException("Укажите время начала бронирования");
 		}
 
 		bookingLock.lock();
@@ -70,7 +70,7 @@ public class BookingService {
 		return bookingRepository
 			.findById(id)
 		 .map(BookingMapper::toDto)
-		 .orElseThrow(() -> new ResourceNotFoundException("Запись не найдена: " + id));
+		 .orElseThrow(() -> new ResourceNotFoundException("Бронирование не найдено: " + id));
 	}
 
 	private BookingDTO bookInTransaction(
@@ -81,7 +81,7 @@ public class BookingService {
 	) {
 		EventType eventType = eventTypeRepository
 			.findById(eventTypeId)
-		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
+		 .orElseThrow(() -> new ResourceNotFoundException("Тип события не найден: " + eventTypeId));
 		int duration = eventType.getDurationMinutes();
 		scheduleService.validateDuration(duration);
 		if (!scheduleService.isValidSlotStart(start, duration)) {

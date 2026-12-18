@@ -33,7 +33,7 @@
 
 				<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 					<div class="flex items-start justify-between gap-4">
-						<h2 class="text-xl font-bold text-slate-900">Подтверждение записи</h2>
+						<h2 class="text-xl font-bold text-slate-900">Подтверждение бронирования</h2>
 						<a href="${page.getChangeUrl()}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-50">Изменить</a>
 					</div>
 					@if(!page.getErrors().isEmpty())
@@ -56,7 +56,7 @@
 							<label for="guestEmail" class="sr-only">Email</label>
 							<input id="guestEmail" name="guestEmail" type="email" required maxlength="254" placeholder="Email" value="${page.getGuestEmail()}" class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100">
 						</div>
-						<button type="submit" class="mt-2 w-full cursor-pointer rounded-xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">Подтвердить запись</button>
+						<button type="submit" class="mt-2 w-full cursor-pointer rounded-xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">Подтвердить бронирование</button>
 					</form>
 				</section>
 			</div>

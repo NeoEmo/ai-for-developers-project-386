@@ -68,16 +68,19 @@ class PageControllerTest {
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-link")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-icon")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-text")))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")));
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Предстоящие бронирования"))
+		 );
 
 		mockMvc
 			.perform(MockMvcRequestBuilders.get("/event-types"))
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers.view().name("event-types/index"))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Выберите тип встречи")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Выберите тип события")))
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
-		  .string(Matchers.containsString("Пока нет доступных типов встреч"))
+		  .string(Matchers.containsString("Пока нет доступных типов событий"))
 		 );
 
 		EventTypeDTO type = createType("Запись на звонок", 30);
@@ -228,13 +231,19 @@ class PageControllerTest {
 			.perform(MockMvcRequestBuilders.get("/event-types/{id}/book", type.getId()).param("start", START))
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers.view().name("bookings/new"))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Подтверждение записи")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Подтверждение бронирования"))
+		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Изменить")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("четверг, 17 декабря")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("09:00 - 09:30")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("30 мин")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("placeholder=\"Имя\"")))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Подтвердить запись")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Подтвердить бронирование"))
+		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")))
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
@@ -283,7 +292,7 @@ class PageControllerTest {
 		 .andExpect(MockMvcResultMatchers.view().name("bookings/success"))
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
-		  .string(Matchers.containsString("Бронь подтверждена. До встречи!"))
+		  .string(Matchers.containsString("Бронирование подтверждено. До встречи!"))
 		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Забронировать еще")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("четверг, 17 декабря")))
@@ -294,7 +303,10 @@ class PageControllerTest {
 			.perform(MockMvcRequestBuilders.get("/bookings/upcoming"))
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers.view().name("bookings/upcoming"))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Предстоящие бронирования"))
+		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Анна")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("anna@example.com")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Слот: 2026-12-17-09:00")))
@@ -307,7 +319,10 @@ class PageControllerTest {
 			.perform(MockMvcRequestBuilders.get("/owner"))
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Кабинет владельца")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Кабинет владельца календаря"))
+		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Анна")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("anna@example.com")))
 		 .andExpect(MockMvcResultMatchers
@@ -350,7 +365,7 @@ class PageControllerTest {
 		 .andExpect(MockMvcResultMatchers.view().name("error/error"))
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
-		  .string(Matchers.containsString("Некорректное время записи"))
+		  .string(Matchers.containsString("Некорректное время бронирования"))
 		 );
 
 		mockMvc
@@ -399,9 +414,15 @@ class PageControllerTest {
 			.perform(MockMvcRequestBuilders.get("/owner"))
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Кабинет владельца")))
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Кабинет владельца календаря"))
+		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")))
-		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")));
+		 .andExpect(MockMvcResultMatchers
+		 	.content()
+		  .string(Matchers.containsString("Предстоящие бронирования"))
+		 );
 
 		mockMvc
 			.perform(MockMvcRequestBuilders
@@ -423,7 +444,7 @@ class PageControllerTest {
 		 .andExpect(MockMvcResultMatchers.view().name("owner/index"))
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
-		  .string(Matchers.containsString("Укажите название типа встречи"))
+		  .string(Matchers.containsString("Укажите название типа события"))
 		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("value=\"45\"")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("name=\"_csrf\"")));
@@ -445,7 +466,7 @@ class PageControllerTest {
 		 .andExpect(MockMvcResultMatchers.status().isOk())
 		 .andExpect(MockMvcResultMatchers
 		 	.content()
-		  .string(Matchers.containsString("Предстоящих событий пока нет."))
+		  .string(Matchers.containsString("Предстоящих бронирований пока нет."))
 		 );
 
 		mockMvc
