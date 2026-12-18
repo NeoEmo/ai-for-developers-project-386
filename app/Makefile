@@ -24,7 +24,7 @@ test-browser: setup build-css
 	npm run test:browser
 
 npm-deps:
-	npm ci
+	npm ci --ignore-scripts
 
 contract-check: npm-deps
 	npm run api:generate

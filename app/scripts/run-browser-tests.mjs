@@ -11,6 +11,22 @@ const libsDir = join(appDir, 'build', 'libs');
 const playwrightCli = join(appDir, 'node_modules', '@playwright', 'test', 'cli.js');
 const verbose = process.env.BROWSER_TEST_VERBOSE === '1';
 
+function resolveJavaExecutable() {
+	const javaHome = process.env.JAVA_HOME;
+	if (!javaHome) {
+		throw new Error('JAVA_HOME is not set; cannot locate java executable');
+	}
+	return join(javaHome, 'bin', isWindows ? 'java.exe' : 'java');
+}
+
+function resolveSystemExecutable(name) {
+	const systemRoot = process.env.SystemRoot;
+	if (!systemRoot) {
+		throw new Error('SystemRoot is not set; cannot locate Windows system executable');
+	}
+	return join(systemRoot, 'System32', name);
+}
+
 let appLogs = '';
 let appProcess = null;
 let appStartError = null;
@@ -36,7 +52,7 @@ function ensureJar() {
 	}
 	log(`Jar not found in ${libsDir}; building with Gradle...`);
 	const result = isWindows
-		? spawnSync('cmd.exe', ['/d', '/s', '/c', 'gradlew.bat bootJar'], { cwd: appDir, stdio: 'inherit' })
+		? spawnSync(resolveSystemExecutable('cmd.exe'), ['/d', '/s', '/c', 'gradlew.bat bootJar'], { cwd: appDir, stdio: 'inherit' })
 		: spawnSync('./gradlew', ['bootJar'], { cwd: appDir, stdio: 'inherit' });
 	if (result.error) {
 		throw result.error;
@@ -60,7 +76,7 @@ function startApp(jarPath) {
 		APP_DATASOURCE_PASSWORD: '',
 		SPRING_JPA_HIBERNATE_DDL_AUTO: 'create-drop',
 	};
-	appProcess = spawn('java', ['-jar', jarPath], {
+	appProcess = spawn(resolveJavaExecutable(), ['-jar', jarPath], {
 		cwd: appDir,
 		env,
 		detached: !isWindows,
@@ -83,7 +99,7 @@ function startApp(jarPath) {
 }
 
 function appHasExited() {
-	return appProcess == null || appProcess.exitCode !== null || appProcess.signalCode !== null;
+	return appProcess?.exitCode !== null || appProcess?.signalCode !== null;
 }
 
 async function waitForApp(timeoutMs = 90_000) {
@@ -129,7 +145,7 @@ async function stopApp() {
 	}
 	const pid = appProcess.pid;
 	if (isWindows) {
-		const result = spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+		const result = spawnSync(resolveSystemExecutable('taskkill.exe'), ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
 		if (result.error || result.status !== 0) {
 			try {
 				appProcess.kill();
