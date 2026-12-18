@@ -77,3 +77,51 @@
 		transform: none;
 	}
 }
+
+.logo-icon {
+	display: inline-flex;
+	perspective: 200px;
+}
+
+.logo-icon svg {
+	display: block;
+	transform-origin: left center;
+	transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo-link:hover .logo-icon svg,
+.logo-link:focus-visible .logo-icon svg {
+	transform: rotateY(-25deg);
+}
+
+.logo-link:focus-visible {
+	outline: 3px solid #fdba74;
+	outline-offset: 4px;
+}
+
+.logo-text {
+	display: inline-block;
+	transition:
+		transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+		color 200ms ease-out;
+}
+
+.logo-link:hover .logo-text,
+.logo-link:focus-visible .logo-text {
+	transform: translateX(2px);
+	color: #ea580c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.logo-icon svg,
+	.logo-text {
+		transition: none;
+	}
+
+	.logo-link:hover .logo-icon svg,
+	.logo-link:focus-visible .logo-icon svg,
+	.logo-link:hover .logo-text,
+	.logo-link:focus-visible .logo-text {
+		transform: none;
+	}
+}
