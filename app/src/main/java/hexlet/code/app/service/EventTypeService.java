@@ -52,6 +52,6 @@ public class EventTypeService {
 	public EventType getEntity(Long id) {
 		return eventTypeRepository
 			.findById(id)
-		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + id));
+		 .orElseThrow(() -> new ResourceNotFoundException("Тип события не найден: " + id));
 	}
 }

@@ -14,10 +14,18 @@ run = "make run"
 description = "Run tests"
 run = "make test"
 
+[tasks.test-browser]
+description = "Run Playwright browser booking scenario"
+run = "make test-browser"
+
 [tasks.build-css]
 description = "Build Tailwind CSS"
 run = "make build-css"
 
+[tasks.contract-check]
+description = "Regenerate OpenAPI and Java SDK and verify no contract diffs"
+run = "make contract-check"
+
 [tasks.check]
-description = "Run all checks: build, lint, tests, HTTP smoke, coverage and CSS"
+description = "Run all checks: contract chain, build, lint, tests, coverage, CSS and browser scenario"
 run = "make check"

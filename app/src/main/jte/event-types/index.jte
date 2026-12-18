@@ -7,13 +7,13 @@
 	content = @`
 		<div class="mx-auto max-w-6xl px-4 py-10">
 			<div class="mb-8">
-				<h1 class="text-3xl font-bold tracking-tight text-slate-950">Выберите тип встречи</h1>
+				<h1 class="text-3xl font-bold tracking-tight text-slate-950">Выберите тип события</h1>
 				<p class="mt-2 text-slate-600">Укажите подходящий формат — далее выберем удобное время.</p>
 			</div>
 			@if(page.getEventTypes().isEmpty())
 				<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-					<p class="text-slate-600">Пока нет доступных типов встреч.</p>
-					<a href="/owner" class="mt-4 inline-flex rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600">Создать тип встречи</a>
+					<p class="text-slate-600">Пока нет доступных типов событий.</p>
+					<a href="/owner" class="mt-4 inline-flex rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600">Создать тип события</a>
 				</div>
 			@else
 				<div class="grid gap-4 md:grid-cols-2">

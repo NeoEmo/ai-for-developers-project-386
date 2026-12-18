@@ -61,3 +61,48 @@
 - `./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks` — 38 тестов, 0 падений;
 - workflow `Tests.yml` и `Makefile.yml` вызывают единую команду проверок, `jdx/mise-action` закреплён на полном SHA;
 - приложение запущено и страницы проверены визуально по скриншотам.
+
+## Шаг 4. Первая фича: главная страница
+
+**Статус:** выполнен
+
+**Что сделано:**
+- установлены community-скиллы `grill-with-docs`, `grilling`, `domain-modeling`, `implement`, `tdd`, `code-review`; обновлены `skills-lock.json` и `docs/agents/optional-skills.md`;
+- главная страница `/` открывается и ведёт на страницу выбора типа встречи `/event-types`; бронирование реализовано полностью (не заглушка), так как кодовая база опередила шаг;
+- проведено интервью `grill-with-docs`: решение по CTA «Записаться →» (градиент `orange-500 → red-500` через `::before`, подъём/scale, сдвиг стрелки, `prefers-reduced-motion`) и по логотипу в шапке (3D-поворот иконки `rotateY(-25deg)`, сдвиг и цвет текста на `orange-600`, focus-ring, `prefers-reduced-motion`); анимации работают на всех страницах, CSS-only;
+- `make run` / `mise run run` теперь сначала вызывает существующий `build-css`, затем `gradlew bootRun`; обновлён `app/HELP.md`;
+- создан `GLOSSARY.md` (единый английский словарь: `Owner`, `Guest`, `EventType`, `Slot`, `Booking`, `Conflict`, `Availability`, `Schedule`, `Booking window`, `Main page`);
+- созданы 6 ADR в `docs/adr/eng/` и `docs/adr/rus/` (единая нумерация и имена файлов); ADR `0001` и `0002` помечены как кандидаты на рефакторинг, в `docs/agents/domain.md` отражена двуязычная структура;
+- добавлены `docs/agents/precedence.md` (иерархия Проект/ТЗ → Community → наши скиллы и агенты, правило конфликтов и внешний контракт установленных скиллов), ссылка на него в `docs/agents/optional-skills.md`;
+- наши `.opencode`-скиллы и `step-review` согласованы с установленными community-скиллами; права `step-review` дополнены для запуска `code-review` и необходимых read-only git-команд;
+- `code-review` (Standards и Spec) проведён, замечания исправлены; `code-review`/`cve-research` и порядок приоритетов зафиксированы в документации.
+
+**Проверка:**
+- `mise run check` / `make check` — зелёный: 39 тестов (включая `PageControllerTest` для главной страницы и `AppSmokeTest`), Spotless, JaCoCo (LINE ~94.9%, порог 80%), сборка jar и CSS;
+- GitHub Actions по PR #5 — все проверки success (включая `Build and analyze`, `Start build`, `SonarCloud Code Analysis`);
+- `make run` проверен реальным запуском: `npm ci` → `npm run build:css` → `gradlew bootRun`;
+- визуальная проверка CTA и логотипа в браузере: покой, `hover`, клавиатурный `focus-visible`, `prefers-reduced-motion`.
+
+**Примечание:** работа шла с опережением (главная и бронирование появились ещё на шаге 2), а PR #5 на момент записи требует обновления заголовка/описания перед мержем.
+
+## Шаг 5. Спецификация, тикеты и автоматизированный цикл проверок
+
+**Статус:** выполнен
+
+**Что сделано:**
+- установлены и зафиксированы community-скиллы `wayfinder`, `to-spec`, `to-tickets`; обновлены `skills-lock.json` и `docs/agents/optional-skills.md`;
+- проведён `wayfinder` по ТЗ «Что должно уметь приложение» и зафиксированы решения: системный `id` EventType, обязательные `guestName`/`guestEmail`, английские канонические термины + русские UI-переводы, текущие правила расписания, критерий предстоящих `startAt >= now`;
+- через `to-spec` опубликована спецификация #6, через `to-tickets` создан граф тикетов #7–#12: контрактная цепочка #7 — предшественник API-тестов #10; терминология #8 — первая функция, от неё зависят браузерный сценарий #11 и release-please #12; негативная проверка #9 независима;
+- #7: в `app/Makefile` добавлены `npm-deps` и `contract-check` (TypeSpec → OpenAPI → Java SDK, проверка diff и untracked-файлов), `check` выполняет `setup contract-check build-css`, затем тесты; обновлены корневой `Makefile`, `mise.toml`, `app/HELP.md`;
+- #8: в `GLOSSARY.md` добавлены русские UI-переводы в скобках; JTE-страницы, flash/error-сообщения и тесты переведены на «тип события», «бронирование/забронировать», «предстоящие бронирования», «Кабинет владельца календаря»; маршруты, API-контракт, CSS и поведение сохранены;
+- #10: `BookingApiTest` и `BookingSdkIntegrationTest` дополнены сценариями пересечения Booking разных EventType (`409` с понятным сообщением), бронирования встык, списка предстоящих Booking разных типов с порядком и границей `startAt >= now`;
+- #11: добавлен Playwright-сценарий `app/src/test/e2e/booking.spec.mjs` (кабинет владельца → создание типа события → каталог → календарь → слот → форма гостя → успех) и раннер `app/scripts/run-browser-tests.mjs` с изолированной in-memory H2 на порту 18080 и очисткой процесса; `@playwright/test` 1.66.1 закреплён, `test-browser` включён в `check`, CI устанавливает Chromium; обновлены `app/HELP.md` и `.gitignore`;
+- #9: выполнена негативная проверка — при временном отключении проверки пересечений в `BookingService` тест `BookingServiceTest.rejectsOverlappingSlotsOfDifferentEventTypes` падает с `AssertionError`, после отката проходит; команда и вывод зафиксированы в комментариях #9;
+- #12: настроен release-please — workflow на `push` в `main` (+ `workflow_dispatch`), действие `googleapis/release-please-action` закреплено на SHA v5.0.3 `551209b7dd10cb61b2fbcdce28aa097d1e689759`, права `contents: write`, `issues: write`, `pull-requests: write`, конфигурация `java` со `skip-snapshot` и `extra-files` для `app/build.gradle.kts`, manifest `0.0.1`; `app/Makefile` ищет jar по маске версии; документация в `app/HELP.md`;
+- проведён `code-review` (Standards + Spec); замечания исправлены коммитом `c9d9f59`: добавлен `issues: write` для release-please, актуализирован пример в `docs/agents/precedence.md`, добавлены `npm-deps` в `.PHONY` и проверка untracked-файлов в `contract-check`, браузерный тест перенесён в `app/src/test/e2e`, синхронизирован `app/HELP.md`, перегенерирован `main.css`; worktrees тикетов очищены;
+- изменения human write-only файлов (`AGENTS.md`, `.opencode`) в коммитах — правки пользователя, закоммиченные по его прямому разрешению.
+
+**Проверка:**
+- `mise run check` / `make check` — зелёный: contract-check (TypeSpec → OpenAPI → SDK без расхождений), сборка jar, Spotless, 40 тестов (API, страницы, SDK-интеграция, smoke, сервисы), JaCoCo LINE ≥ 80% (~94.9%), сборка Tailwind CSS, Playwright-сценарий в Chromium (`1 passed`);
+- негативная проверка #9: падение одного теста при нарушении правила бронирования подтверждено, откат и повторный зелёный прогон подтверждены;
+- рабочие деревья тикетов удалены, интеграционная ветка `AiWorking` готова к PR в `main`.

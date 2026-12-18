@@ -4,9 +4,11 @@
   "scripts": {
     "api:generate": "tsp compile contracts",
     "build:css": "tailwindcss --input assets/css/source.css --output src/main/resources/static/css/main.css --minify",
-    "watch:css": "tailwindcss --input assets/css/source.css --output src/main/resources/static/css/main.css --watch"
+    "watch:css": "tailwindcss --input assets/css/source.css --output src/main/resources/static/css/main.css --watch",
+    "test:browser": "node scripts/run-browser-tests.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/forms": "0.5.11",
     "@typespec/compiler": "1.19.0",

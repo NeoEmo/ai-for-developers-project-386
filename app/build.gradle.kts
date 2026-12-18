@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "hexlet.code"
-version = "0.0.1-SNAPSHOT"
+version = "0.0.1-SNAPSHOT" // x-release-please-version
 description = "app"
 
 java {

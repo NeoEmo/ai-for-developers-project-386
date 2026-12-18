@@ -64,7 +64,7 @@ public class OwnerPageController {
 		} catch (InvalidRequestException ex) {
 			return ownerView(form, List.of(ex.getMessage()), csrfToken);
 		}
-		redirectAttributes.addFlashAttribute("flash", "Тип встречи создан");
+		redirectAttributes.addFlashAttribute("flash", "Тип события создан");
 		redirectAttributes.addFlashAttribute("flashType", "success");
 		return new ModelAndView("redirect:" + NamedRoutes.OWNER);
 	}

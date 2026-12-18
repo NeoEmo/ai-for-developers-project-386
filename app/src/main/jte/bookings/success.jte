@@ -30,7 +30,7 @@
 					</div>
 				</aside>
 				<section class="min-h-[280px] rounded-2xl border border-slate-200 bg-slate-100/70 p-6 shadow-sm">
-					<h2 class="text-center text-2xl font-bold text-slate-900">Бронь подтверждена. До встречи!</h2>
+					<h2 class="text-center text-2xl font-bold text-slate-900">Бронирование подтверждено. До встречи!</h2>
 					<a href="${page.getBookMoreUrl()}" class="mt-6 block w-full rounded-xl bg-orange-500 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-orange-600">Забронировать еще</a>
 				</section>
 			</div>

@@ -98,7 +98,7 @@ public class AvailabilityService {
 	private EventType findEventType(Long eventTypeId) {
 		return eventTypeRepository
 			.findById(eventTypeId)
-		 .orElseThrow(() -> new ResourceNotFoundException("Тип встречи не найден: " + eventTypeId));
+		 .orElseThrow(() -> new ResourceNotFoundException("Тип события не найден: " + eventTypeId));
 	}
 
 	private boolean overlapsAny(List<Booking> bookings, Instant start, Instant end) {
