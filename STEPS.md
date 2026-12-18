@@ -61,3 +61,26 @@
 - `./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks` — 38 тестов, 0 падений;
 - workflow `Tests.yml` и `Makefile.yml` вызывают единую команду проверок, `jdx/mise-action` закреплён на полном SHA;
 - приложение запущено и страницы проверены визуально по скриншотам.
+
+## Шаг 4. Первая фича: главная страница
+
+**Статус:** выполнен
+
+**Что сделано:**
+- установлены community-скиллы `grill-with-docs`, `grilling`, `domain-modeling`, `implement`, `tdd`, `code-review`; обновлены `skills-lock.json` и `docs/agents/optional-skills.md`;
+- главная страница `/` открывается и ведёт на страницу выбора типа встречи `/event-types`; бронирование реализовано полностью (не заглушка), так как кодовая база опередила шаг;
+- проведено интервью `grill-with-docs`: решение по CTA «Записаться →» (градиент `orange-500 → red-500` через `::before`, подъём/scale, сдвиг стрелки, `prefers-reduced-motion`) и по логотипу в шапке (3D-поворот иконки `rotateY(-25deg)`, сдвиг и цвет текста на `orange-600`, focus-ring, `prefers-reduced-motion`); анимации работают на всех страницах, CSS-only;
+- `make run` / `mise run run` теперь сначала вызывает существующий `build-css`, затем `gradlew bootRun`; обновлён `app/HELP.md`;
+- создан `GLOSSARY.md` (единый английский словарь: `Owner`, `Guest`, `EventType`, `Slot`, `Booking`, `Conflict`, `Availability`, `Schedule`, `Booking window`, `Main page`);
+- созданы 6 ADR в `docs/adr/eng/` и `docs/adr/rus/` (единая нумерация и имена файлов); ADR `0001` и `0002` помечены как кандидаты на рефакторинг, в `docs/agents/domain.md` отражена двуязычная структура;
+- добавлены `docs/agents/precedence.md` (иерархия Проект/ТЗ → Community → наши скиллы и агенты, правило конфликтов и внешний контракт установленных скиллов), ссылка на него в `docs/agents/optional-skills.md`;
+- наши `.opencode`-скиллы и `step-review` согласованы с установленными community-скиллами; права `step-review` дополнены для запуска `code-review` и необходимых read-only git-команд;
+- `code-review` (Standards и Spec) проведён, замечания исправлены; `code-review`/`cve-research` и порядок приоритетов зафиксированы в документации.
+
+**Проверка:**
+- `mise run check` / `make check` — зелёный: 39 тестов (включая `PageControllerTest` для главной страницы и `AppSmokeTest`), Spotless, JaCoCo (LINE ~94.9%, порог 80%), сборка jar и CSS;
+- GitHub Actions по PR #5 — все проверки success (включая `Build and analyze`, `Start build`, `SonarCloud Code Analysis`);
+- `make run` проверен реальным запуском: `npm ci` → `npm run build:css` → `gradlew bootRun`;
+- визуальная проверка CTA и логотипа в браузере: покой, `hover`, клавиатурный `focus-visible`, `prefers-reduced-motion`.
+
+**Примечание:** работа шла с опережением (главная и бронирование появились ещё на шаге 2), а PR #5 на момент записи требует обновления заголовка/описания перед мержем.
