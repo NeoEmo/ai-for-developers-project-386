@@ -78,7 +78,7 @@ mise install
 mise run check   # или make check
 ```
 
-Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
+Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
 
 Цели Makefile из корня проекта:
 
@@ -88,7 +88,7 @@ make run            # запуск приложения (с предварите
 make test           # тесты
 make build-css      # сборка Tailwind CSS
 make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
-make check          # все проверки: контракт, сборка, Spotless, тесты, JaCoCo, CSS, smoke
+make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS
 ```
 
 Форматирование, тесты и покрытие вручную:
