@@ -13,6 +13,7 @@
 - `implement`
 - `tdd`
 - `code-review`
+- `wayfinder`
 
 Остальные скиллы `mattpocock/skills` не установлены. Если на этапе **Plan** выяснится, что для задачи нужен один из них, его можно установить после обсуждения и согласования в Plan:
 
@@ -22,7 +23,7 @@ npx skills@latest add mattpocock/skills --agent opencode --project --skill <name
 
 Можно указать несколько `--skill` или выбрать скиллы интерактивно; после установки обновляется `skills-lock.json`.
 
-> Примечание: `implement` и `implement-spec` при полном запуске ссылаются на `tdd` и `code-review` — они установлены. `tdd` может обращаться к `codebase-design` (не установлен; опциональный справочник). `triage` ссылается на `grilling` и `domain-modeling` — они установлены.
+> Примечание: `implement` и `implement-spec` при полном запуске ссылаются на `tdd` и `code-review` — они установлены. `tdd` может обращаться к `codebase-design` (не установлен; опциональный справочник). `triage` ссылается на `grilling` и `domain-modeling` — они установлены. `wayfinder` использует `grilling` и `domain-modeling` (установлены), а для тикетов типов `research` и `prototype` ссылается на одноимённые скиллы `research` и `prototype` (не установлены).
 
 Скиллы из `misc/`, `in-progress/` и `deprecated/` в таблицу не включены и по умолчанию не рекомендуются.
 
@@ -32,7 +33,6 @@ npx skills@latest add mattpocock/skills --agent opencode --project --skill <name
 | `improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
 | `to-spec` | Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesis of what you've already discussed. |
 | `to-tickets` | Break a plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the tracker. |
-| `wayfinder` | Plan a huge chunk of work as a shared map of decision tickets on the issue tracker, resolving them one at a time. |
 | `retro` | Suggest improvements to the coding agent's environment (navigation, checks, standards, tooling) after a session, most severe first. |
 | `prototype` | Build a throwaway prototype to answer a design question: a single HTML file or several toggleable UI variations. |
 | `diagnosing-bugs` | Disciplined diagnosis loop for hard bugs and performance regressions: reproduce, minimise, hypothesise, instrument, fix, regression-test. |
