@@ -22,6 +22,7 @@ For further reference, please consider the following sections:
 * [Spotless](https://github.com/diffplug/spotless)
 * [JaCoCo](https://www.jacoco.org/jacoco/)
 * [GNU Make](https://www.gnu.org/software/make/manual/make.html)
+* [release-please](https://github.com/googleapis/release-please)
 
 ### Additional Links
 
@@ -78,7 +79,7 @@ mise install
 mise run check   # или make check
 ```
 
-Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
+Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
 
 Цели Makefile из корня проекта:
 
@@ -88,7 +89,7 @@ make run            # запуск приложения (с предварите
 make test           # тесты
 make build-css      # сборка Tailwind CSS
 make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
-make check          # все проверки: контракт, сборка, Spotless, тесты, JaCoCo, CSS, smoke
+make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS
 ```
 
 Форматирование, тесты и покрытие вручную:
@@ -133,3 +134,18 @@ npm run test:browser   # или make test-browser из корня проекта
 `npm run test:browser` собирает jar, если его ещё нет, запускает приложение на отдельном порту `18080` с изолированной in-memory H2 БД (`ddl-auto=create-drop`), ждёт готовности и после завершения теста останавливает процесс приложения. Для вывода логов приложения задайте `BROWSER_TEST_VERBOSE=1`, для другого порта — `BROWSER_TEST_PORT`.
 
 Общая команда `mise run check` / `make check` включает этот сценарий после тестов и сборки CSS. В GitHub Actions Chromium устанавливается шагом `Install Playwright Chromium`.
+
+## Релизы (release-please)
+
+Релизы автоматизированы через [release-please](https://github.com/googleapis/release-please) по Conventional Commits.
+
+* Workflow: `.github/workflows/release-please.yml`, триггер — push в `main`. Действие `googleapis/release-please-action` закреплено на полном SHA (`551209b7dd10cb61b2fbcdce28aa097d1e689759`, v5.0.3). Права workflow ограничены `contents: write` и `pull-requests: write`; используется встроенный `GITHUB_TOKEN`, дополнительных секретов не требуется.
+* Конфигурация: `release-please-config.json` в корне репозитория. Стратегия `java` с `skip-snapshot: true` (без отдельных PR для SNAPSHOT-версий), теги без имени компонента (`vX.Y.Z`), `bump-minor-pre-major: true`. Версия проекта обновляется в `app/build.gradle.kts` через `extra-files` (`generic`) по аннотации `// x-release-please-version`.
+* Manifest: `.release-please-manifest.json` в корне репозитория, начальная версия — `0.0.1` (соответствует версии проекта).
+* Как работает: после мержа изменений в `main` workflow создаёт или обновляет release PR с новой версией, `CHANGELOG.md` и обновлённой версией в `app/build.gradle.kts`. Мерж release PR создаёт git-тег и GitHub Release.
+* Команды: отдельных локальных команд для запуска релиза нет — релиз инициируется push в `main`; при необходимости можно запустить workflow вручную через GitHub CLI:
+  ```bash
+  gh workflow run release-please.yml
+  ```
+* Требование репозитория: в Settings → Actions → General должно быть разрешено создание pull request'ов GitHub Actions («Allow GitHub Actions to create and approve pull requests»). PR и релизы, созданные через `GITHUB_TOKEN`, не запускают другие workflow; для автоматического прогона CI на release PR потребуется отдельный PAT (не входит в базовую настройку).
+* Ярлык `x-release-please-version` в `app/build.gradle.kts` нужно сохранять при изменении версии; `app/Makefile` находит собранный jar по маске `build/libs/app-*.jar`, поэтому смена версии не ломает `make start-jar`.

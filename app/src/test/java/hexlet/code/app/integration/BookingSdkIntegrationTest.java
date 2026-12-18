@@ -103,12 +103,61 @@ class BookingSdkIntegrationTest {
 				  .guestEmail("other@example.com")
 		 ))
 		 .isInstanceOf(ApiException.class)
-		 .satisfies(ex -> Assertions.assertThat(((ApiException) ex).getCode()).isEqualTo(409));
+		 .satisfies(ex -> {
+			 ApiException apiException = (ApiException) ex;
+			 Assertions.assertThat(apiException.getCode()).isEqualTo(409);
+			 Assertions
+			 	.assertThat(apiException.getResponseBody())
+			  .contains("Это время уже занято. Выберите другое время.");
+		 });
+
+		EventType secondType = eventTypesApi.createEventType(new EventTypeCreate()
+			.title("SDK встреча 2")
+		 .description("Второй тип события")
+		 .durationMinutes(30)
+		);
+
+		Assertions
+			.assertThatThrownBy(() -> eventTypesApi.createBooking(
+				 secondType.getId(),
+				 new BookingCreate()
+				 	.start(firstSlot.getStart().plusSeconds(30 * 60))
+				  .guestName("Третий гость")
+				  .guestEmail("third@example.com")
+		 ))
+		 .isInstanceOf(ApiException.class)
+		 .satisfies(ex -> {
+			 ApiException apiException = (ApiException) ex;
+			 Assertions.assertThat(apiException.getCode()).isEqualTo(409);
+			 Assertions
+			 	.assertThat(apiException.getResponseBody())
+			  .contains("Это время уже занято. Выберите другое время.");
+		 });
+
+		Booking secondBooking = eventTypesApi.createBooking(
+				secondType.getId(),
+				new BookingCreate()
+					.start(firstSlot.getStart().plusSeconds(60 * 60))
+				 .guestName("Третий гость")
+				 .guestEmail("third@example.com")
+		);
+
+		Assertions.assertThat(secondBooking.getEventTypeId()).isEqualTo(secondType.getId());
+		Assertions
+			.assertThat(secondBooking.getStart().toInstant())
+		 .isEqualTo(firstSlot.getStart().toInstant().plusSeconds(60 * 60));
+		Assertions
+			.assertThat(secondBooking.getEnd().toInstant())
+		 .isEqualTo(firstSlot.getStart().toInstant().plusSeconds(90 * 60));
 
 		List<Booking> upcoming = bookingsApi.listUpcomingBookings();
-		Assertions.assertThat(upcoming).extracting(Booking::getId).contains(booking.getId());
 		Assertions
-			.assertThat(bookingsApi.listUpcomingBookings())
-		 .allSatisfy(item -> Assertions.assertThat(item.getEventTypeTitle()).isEqualTo("SDK встреча"));
+			.assertThat(upcoming)
+		 .extracting(Booking::getEventTypeTitle)
+		 .containsExactly("SDK встреча", "SDK встреча 2");
+		Assertions
+			.assertThat(upcoming)
+		 .extracting(item -> item.getStart().toInstant())
+		 .containsExactly(booking.getStart().toInstant(), secondBooking.getStart().toInstant());
 	}
 }

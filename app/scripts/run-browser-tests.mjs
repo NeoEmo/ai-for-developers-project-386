@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,7 +7,7 @@ const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
 const port = process.env.BROWSER_TEST_PORT ?? '18080';
 const baseUrl = process.env.BROWSER_TEST_BASE_URL ?? `http://127.0.0.1:${port}`;
-const jarPath = join(appDir, 'build', 'libs', 'app-0.0.1-SNAPSHOT.jar');
+const libsDir = join(appDir, 'build', 'libs');
 const playwrightCli = join(appDir, 'node_modules', '@playwright', 'test', 'cli.js');
 const verbose = process.env.BROWSER_TEST_VERBOSE === '1';
 
@@ -19,11 +19,22 @@ function log(message) {
 	console.log(`[browser-test] ${message}`);
 }
 
-function ensureJar() {
-	if (existsSync(jarPath)) {
-		return;
+function findJarPath() {
+	if (!existsSync(libsDir)) {
+		return null;
 	}
-	log(`Jar not found at ${jarPath}; building with Gradle...`);
+	const jars = readdirSync(libsDir)
+		.filter((name) => /^app-.*\.jar$/.test(name) && !name.endsWith('-plain.jar'))
+		.sort();
+	return jars.length > 0 ? join(libsDir, jars[0]) : null;
+}
+
+function ensureJar() {
+	const existingJar = findJarPath();
+	if (existingJar) {
+		return existingJar;
+	}
+	log(`Jar not found in ${libsDir}; building with Gradle...`);
 	const result = isWindows
 		? spawnSync('cmd.exe', ['/d', '/s', '/c', 'gradlew.bat bootJar'], { cwd: appDir, stdio: 'inherit' })
 		: spawnSync('./gradlew', ['bootJar'], { cwd: appDir, stdio: 'inherit' });
@@ -33,12 +44,14 @@ function ensureJar() {
 	if (result.status !== 0) {
 		throw new Error(`Gradle bootJar finished with exit code ${result.status}`);
 	}
-	if (!existsSync(jarPath)) {
-		throw new Error(`Jar was not produced at ${jarPath}`);
+	const builtJar = findJarPath();
+	if (!builtJar) {
+		throw new Error(`Jar was not produced in ${libsDir}`);
 	}
+	return builtJar;
 }
 
-function startApp() {
+function startApp(jarPath) {
 	const env = {
 		...process.env,
 		SERVER_PORT: port,
@@ -165,11 +178,11 @@ function runPlaywright() {
 }
 
 async function main() {
-	ensureJar();
+	const jarPath = ensureJar();
 	if (!existsSync(playwrightCli)) {
 		throw new Error('Playwright is not installed. Run `npm ci` in app/ first.');
 	}
-	startApp();
+	startApp(jarPath);
 	try {
 		await waitForApp();
 		log(`Application started at ${baseUrl}; running Playwright...`);
