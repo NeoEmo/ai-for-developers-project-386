@@ -21,5 +21,11 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
 
+      - name: Install Playwright Chromium
+        working-directory: app
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
       - name: Run all checks
         run: mise run check

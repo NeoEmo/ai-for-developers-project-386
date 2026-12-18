@@ -1,4 +1,4 @@
-.PHONY: setup start-jar run test build-css contract-check check
+.PHONY: setup start-jar run test test-browser build-css contract-check check
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
@@ -20,6 +20,9 @@ run: build-css
 test:
 	$(GRADLEW) test --rerun-tasks
 
+test-browser: setup build-css
+	npm run test:browser
+
 npm-deps:
 	npm ci
 
@@ -33,3 +36,4 @@ build-css: npm-deps
 
 check: setup contract-check build-css
 	$(GRADLEW) spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
+	npm run test:browser
