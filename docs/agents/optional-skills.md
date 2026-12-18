@@ -1,5 +1,7 @@
 # Optional Skills
 
+Приоритеты правил, скиллов и агентов описаны в [precedence.md](precedence.md).
+
 Сейчас в проекте установлены только:
 
 - `setup-matt-pocock-skills`
