@@ -1,4 +1,4 @@
-.PHONY: setup start-jar run test test-browser build-css contract-check check
+.PHONY: setup start-jar run test test-browser build-css npm-deps contract-check check
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
@@ -30,6 +30,7 @@ contract-check: npm-deps
 	npm run api:generate
 	$(GRADLEW) openApiGenerate --rerun-tasks
 	git diff --exit-code -- contracts/openapi sdk/java
+	@node -e "const {execFileSync}=require('node:child_process');const out=execFileSync('git',['ls-files','--others','--exclude-standard','--','contracts/openapi','sdk/java'],{encoding:'utf8'}).trim();if(out){console.error('Untracked generated files found under contracts/openapi or sdk/java:\n'+out);process.exit(1);}"
 
 build-css: npm-deps
 	npm run build:css

@@ -17,6 +17,7 @@ For further reference, please consider the following sections:
 * [OpenAPI Generator Java client](https://openapi-generator.tech/docs/generators/java/)
 * [TypeSpec](https://typespec.io/docs/)
 * [Tailwind CSS CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
+* [Playwright](https://playwright.dev/)
 * [Lombok](https://projectlombok.org/)
 * [mise](https://mise.jdx.dev/)
 * [Spotless](https://github.com/diffplug/spotless)
@@ -63,7 +64,7 @@ npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
 make contract-check   # или mise run contract-check
 ```
 
-Цель устанавливает npm-зависимости (`npm ci`), перегенерирует OpenAPI из TypeSpec (`npm run api:generate`) и Java SDK из OpenAPI (`./gradlew openApiGenerate --rerun-tasks`) и завершается ошибкой, если отслеживаемые файлы в `app/contracts/openapi` или `app/sdk/java` отличаются от закоммиченных. Проверка контракта выполняется до тестов, поэтому SDK-интеграционный тест (`BookingSdkIntegrationTest`) всегда использует актуальный SDK.
+Цель устанавливает npm-зависимости (`npm ci`), перегенерирует OpenAPI из TypeSpec (`npm run api:generate`) и Java SDK из OpenAPI (`./gradlew openApiGenerate --rerun-tasks`) и завершается ошибкой, если отслеживаемые файлы в `app/contracts/openapi` или `app/sdk/java` отличаются от закоммиченных или появляются неотслеживаемые сгенерированные файлы. Проверка контракта входит в `make check` и выполняется до тестов, поэтому SDK-интеграционный тест (`BookingSdkIntegrationTest`) в составе `make check` всегда использует актуальный SDK; отдельная цель `make test` запускает только Gradle-тесты без перегенерации контракта.
 
 ## Инструменты и проверки
 
@@ -79,17 +80,17 @@ mise install
 mise run check   # или make check
 ```
 
-Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
+Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo, собирает Tailwind CSS и запускает браузерный сценарий Playwright.
 
 Цели Makefile из корня проекта:
 
 ```bash
 make setup          # сборка jar
 make run            # запуск приложения (с предварительной сборкой CSS)
-make test           # тесты
+make test           # только Gradle-тесты (без contract-check и браузерного сценария)
 make build-css      # сборка Tailwind CSS
 make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
-make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS
+make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS и браузерный сценарий Playwright
 ```
 
 Форматирование, тесты и покрытие вручную:
@@ -112,7 +113,7 @@ Spotless не форматирует сгенерированный SDK (`app/sd
 
 ## Браузерный сценарий
 
-Сценарий на Playwright (`app/e2e/booking.spec.mjs`) проверяет основной путь бронирования в Chromium: кабинет владельца → создание типа события → каталог типов событий → выбор даты и свободного слота → форма гостя → подтверждение бронирования.
+Сценарий на Playwright (`app/src/test/e2e/booking.spec.mjs`) проверяет основной путь бронирования в Chromium: кабинет владельца → создание типа события → каталог типов событий → выбор даты и свободного слота → форма гостя → подтверждение бронирования.
 
 Установка браузера (один раз после `npm ci`):
 
@@ -139,7 +140,7 @@ npm run test:browser   # или make test-browser из корня проекта
 
 Релизы автоматизированы через [release-please](https://github.com/googleapis/release-please) по Conventional Commits.
 
-* Workflow: `.github/workflows/release-please.yml`, триггер — push в `main`. Действие `googleapis/release-please-action` закреплено на полном SHA (`551209b7dd10cb61b2fbcdce28aa097d1e689759`, v5.0.3). Права workflow ограничены `contents: write` и `pull-requests: write`; используется встроенный `GITHUB_TOKEN`, дополнительных секретов не требуется.
+* Workflow: `.github/workflows/release-please.yml`, триггер — push в `main`. Действие `googleapis/release-please-action` закреплено на полном SHA (`551209b7dd10cb61b2fbcdce28aa097d1e689759`, v5.0.3). Права workflow ограничены `contents: write`, `issues: write` и `pull-requests: write`; используется встроенный `GITHUB_TOKEN`, дополнительных секретов не требуется.
 * Конфигурация: `release-please-config.json` в корне репозитория. Стратегия `java` с `skip-snapshot: true` (без отдельных PR для SNAPSHOT-версий), теги без имени компонента (`vX.Y.Z`), `bump-minor-pre-major: true`. Версия проекта обновляется в `app/build.gradle.kts` через `extra-files` (`generic`) по аннотации `// x-release-please-version`.
 * Manifest: `.release-please-manifest.json` в корне репозитория, начальная версия — `0.0.1` (соответствует версии проекта).
 * Как работает: после мержа изменений в `main` workflow создаёт или обновляет release PR с новой версией, `CHANGELOG.md` и обновлённой версией в `app/build.gradle.kts`. Мерж release PR создаёт git-тег и GitHub Release.
