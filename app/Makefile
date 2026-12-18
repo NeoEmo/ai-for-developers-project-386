@@ -14,7 +14,7 @@ setup:
 start-jar: setup
 	java -jar $(JAR)
 
-run:
+run: build-css
 	$(GRADLEW) bootRun
 
 test:

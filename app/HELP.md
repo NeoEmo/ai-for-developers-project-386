@@ -76,7 +76,7 @@ mise run check   # или make check
 
 ```bash
 make setup      # сборка jar
-make run        # запуск приложения
+make run        # запуск приложения (с предварительной сборкой CSS)
 make test       # тесты
 make build-css  # сборка Tailwind CSS
 make check      # все проверки: сборка, Spotless, тесты, JaCoCo, CSS, smoke
