@@ -63,6 +63,11 @@ class PageControllerTest {
 		  .string(Matchers.containsString("Что доступно прямо сейчас"))
 		 )
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("href=\"/event-types\"")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("cta-book")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("cta-arrow")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-link")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-icon")))
+		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("logo-text")))
 		 .andExpect(MockMvcResultMatchers.content().string(Matchers.containsString("Предстоящие события")));
 
 		mockMvc
