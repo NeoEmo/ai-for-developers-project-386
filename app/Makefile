@@ -2,11 +2,11 @@
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
-    JAR := build\libs\app-0.0.1-SNAPSHOT.jar
 else
     GRADLEW := ./gradlew
-    JAR := build/libs/app-0.0.1-SNAPSHOT.jar
 endif
+
+JAR = $(firstword $(filter-out %-plain.jar,$(wildcard build/libs/app-*.jar)))
 
 setup:
 	$(GRADLEW) --no-daemon clean bootJar
