@@ -18,6 +18,10 @@ run = "make test"
 description = "Build Tailwind CSS"
 run = "make build-css"
 
+[tasks.contract-check]
+description = "Regenerate OpenAPI and Java SDK and verify no contract diffs"
+run = "make contract-check"
+
 [tasks.check]
-description = "Run all checks: build, lint, tests, HTTP smoke, coverage and CSS"
+description = "Run all checks: contract chain, build, lint, tests, coverage and CSS"
 run = "make check"

@@ -1,4 +1,4 @@
-.PHONY: setup start-jar run test build-css check
+.PHONY: setup start-jar run test build-css contract-check check
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
@@ -20,10 +20,16 @@ run: build-css
 test:
 	$(GRADLEW) test --rerun-tasks
 
-build-css:
+npm-deps:
 	npm ci
+
+contract-check: npm-deps
+	npm run api:generate
+	$(GRADLEW) openApiGenerate --rerun-tasks
+	git diff --exit-code -- contracts/openapi sdk/java
+
+build-css: npm-deps
 	npm run build:css
 
-check: setup
+check: setup contract-check build-css
 	$(GRADLEW) spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
-	$(MAKE) build-css

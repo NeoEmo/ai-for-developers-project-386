@@ -56,6 +56,14 @@ npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
 
 После изменения контракта запускайте генерацию OpenAPI и SDK, после изменения JTE-шаблонов — сборку CSS.
 
+Проверка воспроизводимости контрактной цепочки:
+
+```bash
+make contract-check   # или mise run contract-check
+```
+
+Цель устанавливает npm-зависимости (`npm ci`), перегенерирует OpenAPI из TypeSpec (`npm run api:generate`) и Java SDK из OpenAPI (`./gradlew openApiGenerate --rerun-tasks`) и завершается ошибкой, если отслеживаемые файлы в `app/contracts/openapi` или `app/sdk/java` отличаются от закоммиченных. Проверка контракта выполняется до тестов, поэтому SDK-интеграционный тест (`BookingSdkIntegrationTest`) всегда использует актуальный SDK.
+
 ## Инструменты и проверки
 
 Версии Java и Node закреплены в `mise.toml`:
@@ -70,16 +78,17 @@ mise install
 mise run check   # или make check
 ```
 
-Команда собирает jar, запускает Spotless, тесты (включая дымовой HTTP-тест приложения), JaCoCo и сборку Tailwind CSS.
+Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая SDK-интеграционный и дымовой HTTP-тест), JaCoCo и собирает Tailwind CSS.
 
 Цели Makefile из корня проекта:
 
 ```bash
-make setup      # сборка jar
-make run        # запуск приложения (с предварительной сборкой CSS)
-make test       # тесты
-make build-css  # сборка Tailwind CSS
-make check      # все проверки: сборка, Spotless, тесты, JaCoCo, CSS, smoke
+make setup          # сборка jar
+make run            # запуск приложения (с предварительной сборкой CSS)
+make test           # тесты
+make build-css      # сборка Tailwind CSS
+make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
+make check          # все проверки: контракт, сборка, Spotless, тесты, JaCoCo, CSS, smoke
 ```
 
 Форматирование, тесты и покрытие вручную:
