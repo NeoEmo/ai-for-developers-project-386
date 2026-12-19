@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/NeoEmo/ai-for-developers-project-386/compare/v0.1.1...v0.2.0) (2026-12-19)
+
+
+### Features
+
+* **docker:** add Dockerfile and PORT support ([#28](https://github.com/NeoEmo/ai-for-developers-project-386/issues/28)) ([dd2aa9a](https://github.com/NeoEmo/ai-for-developers-project-386/commit/dd2aa9a7cac5be5549c23807afd21a89ce0facac))
+
+
+### Documentation
+
+* add safe Render MCP template and env ignores ([#28](https://github.com/NeoEmo/ai-for-developers-project-386/issues/28)) ([5bc0dc3](https://github.com/NeoEmo/ai-for-developers-project-386/commit/5bc0dc3001cff0bf38cab4a7e84b9d7a65b53162))
+* document Docker and Render deployment ([#28](https://github.com/NeoEmo/ai-for-developers-project-386/issues/28)) ([d10fe0c](https://github.com/NeoEmo/ai-for-developers-project-386/commit/d10fe0c09f4123311a8148c97e138ec8e125d857))
+* human write README.md ([#28](https://github.com/NeoEmo/ai-for-developers-project-386/issues/28)) ([c13f098](https://github.com/NeoEmo/ai-for-developers-project-386/commit/c13f09823ec05345c603f49462bff9e0cfd003f8))
+* trim README to deployment link ([#28](https://github.com/NeoEmo/ai-for-developers-project-386/issues/28)) ([845d3dc](https://github.com/NeoEmo/ai-for-developers-project-386/commit/845d3dcf4e60e5145851abc26dbecbb79b269eb3))
+
 ## [0.1.1](https://github.com/NeoEmo/ai-for-developers-project-386/compare/v0.1.0...v0.1.1) (2026-12-19)
 
 
