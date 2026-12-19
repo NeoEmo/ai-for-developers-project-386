@@ -122,3 +122,17 @@
 - `mise run check` / `make check` — зелёный: contract-check, сборка jar, Spotless, 40 тестов (API, SDK, страницы, сервисы, smoke), JaCoCo LINE ≥ 80% (~94.9%), Tailwind CSS, Playwright Chromium (`1 passed`);
 - GitHub Actions по PR #13 — все проверки success, включая `SonarCloud Code Analysis`;
 - release-please workflow успешно создал PR #21; после мержа образован релиз `0.1.0` и тег `v0.1.0`.
+
+## Шаг 7. Тесты списка Booking у Owner и пересечения Booking 60+30 минут
+
+**Статус:** выполнен
+
+**Что сделано:**
+- по спецификации #25 и тикетам #23 и #24 добавлены две независимые проверки без изменения production-кода;
+- #23: отдельный Playwright-сценарий `app/src/test/e2e/owner-bookings.spec.mjs`, в котором Owner создаёт EventType, Guest бронирует Slot, а затем Owner видит Booking в секции «Предстоящие бронирования» с названием EventType, именем и email Guest, датой и временем Slot; данные уникальны для изоляции теста;
+- #24: сервисный тест `BookingServiceTest.rejectsPartiallyOverlappingBookingOfDifferentDuration` — после Booking 60-минутного EventType в 10:00 по Москве попытка Booking 30-минутного EventType в 10:30 отклоняется с `SlotUnavailableException`, в репозитории остаётся одна Booking;
+- исправлены замечания code-review: общие шаги браузерного сценария вынесены в helper-модуль `app/src/test/e2e/booking-flow.mjs`, оба spec-файла используют его; переменные переименованы по глоссарию (`eventTypeTitle`/`eventTypeDescription`), хардкод `http://localhost` заменён вычислением относительно `page.url()`, в `BookingServiceTest` вынесен приватный helper проверки отказа `SlotUnavailableException`;
+- в `STEPS.md` добавлен раздел о выполненных проверках.
+
+**Проверка:**
+- `mise run check` — зелёный: contract-check (TypeSpec → OpenAPI → SDK без расхождений), сборка jar, Spotless, Gradle-тесты (включая `BookingServiceTest`), JaCoCo LINE ≥ 80%, сборка Tailwind CSS, Playwright Chromium (`2 passed`).
