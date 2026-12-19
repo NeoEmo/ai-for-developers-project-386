@@ -70,7 +70,7 @@ function ensureJar() {
 function startApp(jarPath) {
 	const env = {
 		...process.env,
-		SERVER_PORT: port,
+		PORT: port,
 		APP_DATASOURCE_URL: `jdbc:h2:mem:browser-test-${process.pid};DB_CLOSE_DELAY=-1`,
 		APP_DATASOURCE_USERNAME: 'sa',
 		APP_DATASOURCE_PASSWORD: '',

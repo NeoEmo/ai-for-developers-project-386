@@ -136,3 +136,20 @@
 
 **Проверка:**
 - `mise run check` — зелёный: contract-check (TypeSpec → OpenAPI → SDK без расхождений), сборка jar, Spotless, Gradle-тесты (включая `BookingServiceTest`), JaCoCo LINE ≥ 80%, сборка Tailwind CSS, Playwright Chromium (`2 passed`).
+
+## Шаг 8. Docker и деплой на Render
+
+**Статус:** выполнен
+
+**Что сделано:**
+- добавлен корневой `Dockerfile` (multi-stage `eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, non-root `appuser`, сборка `bootJar`, `ENTRYPOINT java -jar`), `.dockerignore`;
+- приложение слушает порт из `PORT` (`server.port: ${PORT:8080}`), браузерный раннер переведён на `PORT`; в контейнере H2 in-memory (`jdbc:h2:mem:calendar;DB_CLOSE_DELAY=-1`) — внешняя БД и диск не нужны, данные сбрасываются при перезапуске/редеплое;
+- добавлен `app/scripts/docker-check.mjs`: собирает образ, запускает контейнер с `PORT`, проверяет HTTP `/` и `/api/event-types`, очищает контейнер; цель `docker-check` включена в `mise run check` / `make check` и CI;
+- добавлен безопасный шаблон `opencode.json.example` для Render MCP (`https://mcp.render.com/mcp`, `RENDER_API_KEY` только из env), `.env*` и `opencode.json` в `.gitignore`; реальные ключи/сессии в репозиторий не попадают;
+- через Render MCP создан сервис `calendar-booking-386` (`srv-dcjco9gu01pc73c18bag`) из ветки `AiWorking`, Docker runtime, free plan, region Frankfurt; деплой `dep-dcjcoa8u01pc73c18dkg` — `live`, публичный URL: https://calendar-booking-386.onrender.com;
+- на публичном URL проверены: `GET /` (`200 Calendar`), Playwright-сценарии бронирования и отображения у владельца (2 passed), API-запись, список предстоящих и отказ `409` с сообщением `Это время уже занято. Выберите другое время.`;
+- в `README.md` оставлена только ссылка на публичный URL приложения; подробные разделы README убраны по решению пользователя (безопасный шаблон MCP остаётся в `opencode.json.example`).
+
+**Проверка:**
+- `mise run check` — зелёный: contract-check, сборка jar, Spotless, 40 тестов, JaCoCo, CSS, 2 Playwright-теста, `docker-check` (образ собран, контейнер поднялся по `PORT` и ответил на HTTP-проверки);
+- Render deploy `live`; публичный URL отвечает `200`, браузерные сценарии на нём проходят, конфликт бронирования отклоняется с `409`.

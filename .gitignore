@@ -7,6 +7,9 @@ build/
 !**/src/test/**/build/
 
 ### project ###
+.env
+.env.*
+opencode.json
 node_modules/
 app/data/
 playwright-report/

@@ -27,5 +27,9 @@ description = "Regenerate OpenAPI and Java SDK and verify no contract diffs"
 run = "make contract-check"
 
 [tasks.check]
-description = "Run all checks: contract chain, build, lint, tests, coverage, CSS and browser scenario"
+description = "Run all checks: contract chain, build, lint, tests, coverage, CSS, browser scenario and Docker smoke"
 run = "make check"
+
+[tasks.docker-check]
+description = "Build Docker image and run container HTTP smoke via PORT"
+run = "make docker-check"
