@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1](https://github.com/NeoEmo/ai-for-developers-project-386/compare/v0.1.0...v0.1.1) (2026-12-19)
+
+
+### Documentation
+
+* clean up duplicated command docs ([#25](https://github.com/NeoEmo/ai-for-developers-project-386/issues/25)) ([3fdbcbb](https://github.com/NeoEmo/ai-for-developers-project-386/commit/3fdbcbbc5495ecc63e5bc8d943672a59b67f5775))
+* preparation for measurements ([e839799](https://github.com/NeoEmo/ai-for-developers-project-386/commit/e839799dde80c7808a083054c5aa1957b226735b))
+* **steps:** summarize spec 25 test coverage work ([a707b99](https://github.com/NeoEmo/ai-for-developers-project-386/commit/a707b99f57b40d46407d778dde05155b52c031ca))
+
 ## [0.1.0](https://github.com/NeoEmo/ai-for-developers-project-386/compare/v0.0.1...v0.1.0) (2026-12-18)
 
 
