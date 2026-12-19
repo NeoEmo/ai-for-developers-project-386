@@ -148,7 +148,7 @@
 - добавлен безопасный шаблон `opencode.json.example` для Render MCP (`https://mcp.render.com/mcp`, `RENDER_API_KEY` только из env), `.env*` и `opencode.json` в `.gitignore`; реальные ключи/сессии в репозиторий не попадают;
 - через Render MCP создан сервис `calendar-booking-386` (`srv-dcjco9gu01pc73c18bag`) из ветки `AiWorking`, Docker runtime, free plan, region Frankfurt; деплой `dep-dcjcoa8u01pc73c18dkg` — `live`, публичный URL: https://calendar-booking-386.onrender.com;
 - на публичном URL проверены: `GET /` (`200 Calendar`), Playwright-сценарии бронирования и отображения у владельца (2 passed), API-запись, список предстоящих и отказ `409` с сообщением `Это время уже занято. Выберите другое время.`;
-- в `README.md` добавлены публичная ссылка, стек, команды запуска/Docker, хранение данных (локально файл vs Docker in-memory) и инструкция подключения Render MCP без секретов.
+- в `README.md` оставлена только ссылка на публичный URL приложения; подробные разделы README убраны по решению пользователя (безопасный шаблон MCP остаётся в `opencode.json.example`).
 
 **Проверка:**
 - `mise run check` — зелёный: contract-check, сборка jar, Spotless, 40 тестов, JaCoCo, CSS, 2 Playwright-теста, `docker-check` (образ собран, контейнер поднялся по `PORT` и ответил на HTTP-проверки);
