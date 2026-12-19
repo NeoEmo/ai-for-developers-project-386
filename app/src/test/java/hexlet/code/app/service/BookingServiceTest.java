@@ -94,6 +94,29 @@ class BookingServiceTest {
 	}
 
 	@Test
+	void rejectsPartiallyOverlappingBookingOfDifferentDuration() {
+		EventTypeDTO hourType = createType("Консультация 60 минут", 60);
+		EventTypeDTO halfHourType = createType("Консультация 30 минут", 30);
+		Instant hourStart = Instant.parse("2026-12-17T07:00:00Z");
+		Instant halfHourStart = Instant.parse("2026-12-17T07:30:00Z");
+		BookingDTO first =
+				bookingService.book(hourType.getId(), new BookingCreateDTO(hourStart, "Иван", "ivan@example.com"));
+
+		Assertions
+			.assertThatThrownBy(() -> bookingService.book(
+				 halfHourType.getId(),
+				 new BookingCreateDTO(halfHourStart, "Пётр", "petr@example.com")
+		 ))
+		 .isInstanceOf(SlotUnavailableException.class);
+
+		Assertions.assertThat(bookingRepository.count()).isEqualTo(1);
+		BookingDTO saved = bookingService.getById(first.getId());
+		Assertions.assertThat(saved.getEventTypeId()).isEqualTo(hourType.getId());
+		Assertions.assertThat(saved.getStart()).isEqualTo(hourStart);
+		Assertions.assertThat(saved.getEnd()).isEqualTo(Instant.parse("2026-12-17T08:00:00Z"));
+	}
+
+	@Test
 	void allowsBackToBackBookings() {
 		EventTypeDTO typeA = createType("A", 60);
 		EventTypeDTO typeB = createType("B", 60);
