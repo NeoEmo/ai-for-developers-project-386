@@ -42,66 +42,9 @@ For template hot-reload during local development, set `gg.jte.development-mode=t
 
 # [RU]
 
-## Контракт, SDK и сборка
+## Контракт и SDK
 
-Контракт API описан на TypeSpec в `app/contracts/main.tsp`, сгенерированная спецификация OpenAPI 3.0 лежит в `app/contracts/openapi/openapi.yaml`, Java SDK — в `app/sdk/java` (пакет `hexlet.code.app.sdk`).
-
-```bash
-cd app
-npm install
-npm run api:generate        # TypeSpec -> contracts/openapi/openapi.yaml
-./gradlew openApiGenerate   # OpenAPI -> sdk/java
-npm run build:css           # Tailwind -> src/main/resources/static/css/main.css
-./gradlew test
-./gradlew bootRun
-```
-
-После изменения контракта запускайте генерацию OpenAPI и SDK, после изменения JTE-шаблонов — сборку CSS.
-
-Проверка воспроизводимости контрактной цепочки:
-
-```bash
-make contract-check   # или mise run contract-check
-```
-
-Цель устанавливает npm-зависимости (`npm ci`), перегенерирует OpenAPI из TypeSpec (`npm run api:generate`) и Java SDK из OpenAPI (`./gradlew openApiGenerate --rerun-tasks`) и завершается ошибкой, если отслеживаемые файлы в `app/contracts/openapi` или `app/sdk/java` отличаются от закоммиченных или появляются неотслеживаемые сгенерированные файлы. Проверка контракта входит в `make check` и выполняется до тестов, поэтому SDK-интеграционный тест (`BookingSdkIntegrationTest`) в составе `make check` всегда использует актуальный SDK; отдельная цель `make test` запускает только Gradle-тесты без перегенерации контракта.
-
-## Инструменты и проверки
-
-Версии Java и Node закреплены в `mise.toml`:
-
-```bash
-mise install
-```
-
-Все проверки одной командой:
-
-```bash
-mise run check   # или make check
-```
-
-Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo, собирает Tailwind CSS и запускает браузерный сценарий Playwright.
-
-Цели Makefile из корня проекта:
-
-```bash
-make setup          # сборка jar
-make run            # запуск приложения (с предварительной сборкой CSS)
-make test           # только Gradle-тесты (без contract-check и браузерного сценария)
-make build-css      # сборка Tailwind CSS
-make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
-make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS и браузерный сценарий Playwright
-```
-
-Форматирование, тесты и покрытие вручную:
-
-```bash
-cd app
-./gradlew spotlessApply
-./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification
-```
-
-Spotless не форматирует сгенерированный SDK (`app/sdk/java`). Порог JaCoCo — 80% строк (LINE) по коду приложения; HTML-отчёт находится в `app/build/reports/jacoco/test/html/`, XML — в `app/build/reports/jacoco/test/jacocoTestReport.xml`.
+Контракт API описан на TypeSpec в `app/contracts/main.tsp`, сгенерированная спецификация OpenAPI 3.0 — в `app/contracts/openapi/openapi.yaml`, Java SDK — в `app/sdk/java` (пакет `hexlet.code.app.sdk`). Генерируемые файлы не редактируются вручную; команды генерации и проверки — в [AGENTS.md](../AGENTS.md).
 
 ## Данные и конфигурация
 
@@ -113,7 +56,7 @@ Spotless не форматирует сгенерированный SDK (`app/sd
 
 ## Браузерный сценарий
 
-Сценарий на Playwright (`app/src/test/e2e/booking.spec.mjs`) проверяет основной путь бронирования в Chromium: кабинет владельца → создание типа события → каталог типов событий → выбор даты и свободного слота → форма гостя → подтверждение бронирования.
+Браузерные сценарии на Playwright (`app/src/test/e2e/booking.spec.mjs` и `app/src/test/e2e/owner-bookings.spec.mjs`, общие шаги — в `booking-flow.mjs`) проверяют в Chromium основной путь бронирования (кабинет владельца → создание типа события → каталог → выбор даты и свободного слота → форма гостя → подтверждение) и то, что владелец видит созданную бронь в разделе «Предстоящие бронирования».
 
 Установка браузера (один раз после `npm ci`):
 
@@ -142,7 +85,7 @@ npm run test:browser   # или make test-browser из корня проекта
 
 * Workflow: `.github/workflows/release-please.yml`, триггер — push в `main`. Действие `googleapis/release-please-action` закреплено на полном SHA (`551209b7dd10cb61b2fbcdce28aa097d1e689759`, v5.0.3). Права workflow ограничены `contents: write`, `issues: write` и `pull-requests: write`; используется встроенный `GITHUB_TOKEN`, дополнительных секретов не требуется.
 * Конфигурация: `release-please-config.json` в корне репозитория. Стратегия `java` с `skip-snapshot: true` (без отдельных PR для SNAPSHOT-версий), теги без имени компонента (`vX.Y.Z`), `bump-minor-pre-major: true`. Версия проекта обновляется в `app/build.gradle.kts` через `extra-files` (`generic`) по аннотации `// x-release-please-version`.
-* Manifest: `.release-please-manifest.json` в корне репозитория, начальная версия — `0.0.1` (соответствует версии проекта).
+* Manifest: `.release-please-manifest.json` в корне репозитория, текущая версия — `0.1.0` (соответствует версии проекта).
 * Как работает: после мержа изменений в `main` workflow создаёт или обновляет release PR с новой версией, `CHANGELOG.md` и обновлённой версией в `app/build.gradle.kts`. Мерж release PR создаёт git-тег и GitHub Release.
 * Команды: отдельных локальных команд для запуска релиза нет — релиз инициируется push в `main`; при необходимости можно запустить workflow вручную через GitHub CLI:
   ```bash

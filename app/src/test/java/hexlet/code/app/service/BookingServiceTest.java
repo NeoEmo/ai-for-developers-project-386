@@ -76,21 +76,28 @@ class BookingServiceTest {
 		EventTypeDTO typeB = createType("B", 60);
 		bookingService.book(typeA.getId(), new BookingCreateDTO(START, "Иван", "ivan@example.com"));
 
-		Assertions
-			.assertThatThrownBy(() -> bookingService.book(
-				 typeB.getId(),
-				 new BookingCreateDTO(Instant.parse("2026-12-17T06:30:00Z"), "Пётр", "petr@example.com")
-		 ))
-		 .isInstanceOf(SlotUnavailableException.class);
-
-		Assertions
-			.assertThatThrownBy(() -> bookingService.book(
-				 typeA.getId(),
-				 new BookingCreateDTO(START, "Пётр", "petr@example.com")
-		 ))
-		 .isInstanceOf(SlotUnavailableException.class);
+		assertSlotUnavailable(typeB.getId(), Instant.parse("2026-12-17T06:30:00Z"), "Пётр", "petr@example.com");
+		assertSlotUnavailable(typeA.getId(), START, "Пётр", "petr@example.com");
 
 		Assertions.assertThat(bookingRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	void rejectsPartiallyOverlappingBookingOfDifferentDuration() {
+		EventTypeDTO hourType = createType("Консультация 60 минут", 60);
+		EventTypeDTO halfHourType = createType("Консультация 30 минут", 30);
+		Instant hourStart = Instant.parse("2026-12-17T07:00:00Z");
+		Instant halfHourStart = Instant.parse("2026-12-17T07:30:00Z");
+		BookingDTO first =
+				bookingService.book(hourType.getId(), new BookingCreateDTO(hourStart, "Иван", "ivan@example.com"));
+
+		assertSlotUnavailable(halfHourType.getId(), halfHourStart, "Пётр", "petr@example.com");
+
+		Assertions.assertThat(bookingRepository.count()).isEqualTo(1);
+		BookingDTO saved = bookingService.getById(first.getId());
+		Assertions.assertThat(saved.getEventTypeId()).isEqualTo(hourType.getId());
+		Assertions.assertThat(saved.getStart()).isEqualTo(hourStart);
+		Assertions.assertThat(saved.getEnd()).isEqualTo(Instant.parse("2026-12-17T08:00:00Z"));
 	}
 
 	@Test
@@ -256,5 +263,14 @@ class BookingServiceTest {
 
 	private EventTypeDTO createType(String title, int durationMinutes) {
 		return eventTypeService.create(new EventTypeCreateDTO(title, "Описание", durationMinutes));
+	}
+
+	private void assertSlotUnavailable(Long eventTypeId, Instant start, String guestName, String guestEmail) {
+		Assertions
+			.assertThatThrownBy(() -> bookingService.book(
+				 eventTypeId,
+				 new BookingCreateDTO(start, guestName, guestEmail)
+		 ))
+		 .isInstanceOf(SlotUnavailableException.class);
 	}
 }

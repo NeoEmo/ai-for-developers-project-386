@@ -8,11 +8,11 @@
 - JTE-шаблоны: `app/src/main/jte`
 - Статика и конфиги: `app/src/main/resources`
 - Тесты: `app/src/test` (зеркально `main`)
+- Генерируемые пути: `app/contracts/openapi/openapi.yaml`, `app/sdk/java/**`, `app/src/main/resources/static/css/main.css` — не редактировать вручную; генерировать командами (`mise run contract-check`, `make build-css`).
 - Документацию по стартерам и Spring Boot брать ссылки с [HELP.md](app/HELP.md), в случае добавления стартера, добавлять, после "---" разрешена документация на русском.
 - [README.md](README.md) Human write-only
 - Вся папка .opencode Human write-only
 - Прямой референс проекта - [Cal.com](https://cal.com/)
-- До стабилизации команд они хранятся в [HELP.md](app/HELP.md)
 
 ## Как мы работаем
 
@@ -29,6 +29,44 @@
 
 - Коммиты должны быть структурированы логически: не надо запихивать весь код в один коммит.
 - Должны теперь соответствовать конвенции https://www.conventionalcommits.org/en/v1.0.0/
+- Коммит реализации ссылается на закрываемый тикет: `feat: ... (#123)`.
+
+## Команды
+
+### Версии Java и Node закреплены в `mise.toml`:
+
+```bash
+mise install
+```
+
+### Все проверки одной командой:
+
+```bash
+mise run check   # или make check
+```
+
+Команда собирает jar, проверяет контрактную цепочку (`contract-check`: перегенерация OpenAPI и Java SDK без расхождений в отслеживаемых файлах), запускает Spotless, тесты (включая API-тесты, SDK-интеграционный и дымовой HTTP-тест), JaCoCo, собирает Tailwind CSS и запускает браузерный сценарий Playwright.
+
+### Цели Makefile из корня проекта:
+
+```bash
+make setup          # сборка jar
+make run            # запуск приложения (с предварительной сборкой CSS)
+make test           # только Gradle-тесты (без contract-check и браузерного сценария)
+make build-css      # сборка Tailwind CSS
+make contract-check # проверка воспроизводимости TypeSpec → OpenAPI → Java SDK
+make check          # все проверки: контракт, сборка, Spotless, тесты (API, SDK, smoke), JaCoCo, CSS и браузерный сценарий Playwright
+```
+
+### Форматирование, тесты и покрытие вручную:
+
+```bash
+cd app
+./gradlew spotlessApply
+./gradlew spotlessCheck test jacocoTestReport jacocoTestCoverageVerification
+```
+
+Spotless не форматирует сгенерированный SDK (`app/sdk/java`). Порог JaCoCo — 80% строк (LINE) по коду приложения; HTML-отчёт находится в `app/build/reports/jacoco/test/html/`, XML — в `app/build/reports/jacoco/test/jacocoTestReport.xml`.
 
 ## Agent skills
 
