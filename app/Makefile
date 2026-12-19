@@ -1,4 +1,4 @@
-.PHONY: setup start-jar run test test-browser build-css npm-deps contract-check check
+.PHONY: setup start-jar run test test-browser build-css npm-deps contract-check check docker-check
 
 ifeq ($(OS),Windows_NT)
     GRADLEW := gradlew.bat
@@ -38,3 +38,7 @@ build-css: npm-deps
 check: setup contract-check build-css
 	$(GRADLEW) spotlessCheck test jacocoTestReport jacocoTestCoverageVerification --rerun-tasks
 	npm run test:browser
+	$(MAKE) docker-check
+
+docker-check:
+	node scripts/docker-check.mjs
